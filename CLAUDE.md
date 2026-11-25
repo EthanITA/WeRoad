@@ -1,0 +1,40 @@
+# WeRoad trip assistant
+
+An assistant beside WeRoad's search page. It starts from the user's current search, refines it over several turns in natural language, never shows a departure that can't be booked, and turns zero results into the closest options. The case is in `README.md` and WeRoad's data in `samples/`.
+
+## Commands
+
+```sh
+pnpm install
+pnpm dev         # the app on localhost:3000
+pnpm build
+pnpm typecheck
+```
+
+## Rules
+
+- The model never picks or names a trip. It turns each message into a change to one structured filter through one tool, and code searches, hides and ranks the trips, so an unbookable departure or a trip that isn't in the data can't reach the user through the model.
+- A departure is bookable when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. The rule lives in one query that every search and every relax step builds on.
+- Today is pinned to 2026-10-16, the export date, through a `TODAY` setting, because the README's own "19–24 October" example only works on that clock.
+- `samples/*.json` stays as WeRoad sent it. Anything the data needs, such as a missing continent, is fixed in the ingest.
+- All 50 FAQs go in the model's context, with no retrieval.
+- Moods are neither a filter nor a ranking yet, because that choice is still open.
+- Out of scope: auth, booking, integrations, personalisation, other languages and a polished UI.
+
+## Code
+
+- TypeScript only. Nuxt with `ssr: false`, on `future.compatibilityVersion: 5`, and Pinia for shared state.
+- Every external input (JSON files, environment, request bodies) goes through a zod v4 schema once, at the edge. No `as` on data.
+- Const arrow functions, with explicit return types on exports. `interface` for object shapes, `type` for unions.
+- `undefined` for no value, and `null` only where a database column or foreign JSON needs it.
+- No comments unless they say why. Kebab-case file names.
+- pnpm only.
+
+## Branches and commits
+
+- One branch per chunk off main, such as `feat/ingest`, merged into main with `--no-ff` so each chunk shows in the history. Nothing is pushed without the owner.
+- One-line messages, `type(scope): description`, with no body. A refactor goes in its own commit, apart from the behaviour change.
+
+## Done
+
+A chunk is done when `pnpm typecheck` and `pnpm build` pass, the change works through its real command, and the `reviewer` agent in `.claude/agents/` finds nothing that breaks these rules.
