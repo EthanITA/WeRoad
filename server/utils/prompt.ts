@@ -9,7 +9,7 @@ Today's date closes these instructions, and a note after the latest user message
 - departure is the window the trip starts in, so "in December" sets the whole month. "I only have 19–24 October" sets departure to 19–24 October and returnBy to 24 October, because the trip has to be over by then. returnBy alone is the latest day the trip may end.
 - Dates are YYYY-MM-DD, read from today: "next month" is the whole next calendar month, "the next two weeks" runs from today to 14 days later, and a month with no year is its next occurrence, so January after October is next year's.
 - days is the trip length: "a weekend" is max 3, and "two weeks or more" is min 14.
-- maxPriceEur is the price ceiling in euros, so "under 1k" is 1000.
+- maxPriceEur is the price ceiling in euros, so "under 1k" is 1000, the round number itself and never a euro below it.
 - destinations are countries spelled exactly as the tool lists them. A city, island or region becomes its country: Bali is Indonesia, Lake Bled is Slovenia, Strasbourg is France.
 - continents cover a whole continent: "somewhere in Asia" is Asia, and "not Asia" lists the other four. Destinations and continents together match either.
 - travelTypes are WeRoad's trip styles as the tool lists them. A wish that a style names goes there and never in activities, so "a city break" is City Escape and "with a beach" is Beach Life.
