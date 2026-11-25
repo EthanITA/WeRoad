@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { asc } from "drizzle-orm";
 import type { NodeSQLiteDatabase } from "drizzle-orm/node-sqlite";
 import z from "zod";
-import type { AssistantPart, AssistantTurn, ChatMessage } from "../../shared/assistant.ts";
+import type { AssistantEvent, AssistantPart, AssistantTurn, ChatMessage } from "../../shared/assistant.ts";
 import { applyPatch, type SearchFilter, type SearchResult, withVocabulary } from "../../shared/search.ts";
 import { faqs } from "../db/schema.ts";
 import { faqContext, instructions } from "./prompt.ts";
@@ -14,6 +14,7 @@ export interface AssistantInput {
   filter: SearchFilter;
   messages: ChatMessage[];
   model?: Anthropic.Model;
+  emit?: (event: AssistantEvent) => void;
 }
 
 export interface AssistantRun {
@@ -51,6 +52,7 @@ export const assistantTurn = async ({
   filter,
   messages,
   model = "claude-haiku-5-5",
+  emit = (): void => {},
 }: AssistantInput): Promise<AssistantRun> => {
   const client = new Anthropic();
   const { patch } = withVocabulary(await vocabulary(db));
@@ -82,13 +84,18 @@ export const assistantTurn = async ({
   const usage: Anthropic.Usage[] = [];
   let current = filter;
   let found: SearchResult | undefined;
+  let reply = "";
+  let held = "";
 
   const updateSearch = async (input: unknown): Promise<ToolOutcome> => {
     const parsed = patch.safeParse(input);
     if (!parsed.success) return { content: z.prettifyError(parsed.error), is_error: true };
     current = applyPatch(current, parsed.data);
     found = await findTrips({ db, filter: current, today });
-    parts.push({ tool: "update_search", ...parsed.data });
+    const part: AssistantPart = { tool: "update_search", ...parsed.data };
+    parts.push(part);
+    emit({ type: "part", part });
+    emit({ type: "results", result: found });
     return { content: summary(found) };
   };
 
@@ -96,12 +103,34 @@ export const assistantTurn = async ({
     const parsed = answer.safeParse(input);
     const article = parsed.success && articles.find(({ id }) => id === parsed.data.id);
     if (!article) return { content: `No FAQ has the id in ${JSON.stringify(input)}.`, is_error: true };
-    parts.push({ tool: "answer_faq", id: article.id, title: article.title, url: article.url });
+    const part: AssistantPart = { tool: "answer_faq", id: article.id, title: article.title, url: article.url };
+    parts.push(part);
+    emit({ type: "part", part });
     return { content: article.title };
   };
 
-  const respond = async (round: number): Promise<string> => {
-    const response = await client.messages.create({
+  const send = (text: string): void => {
+    reply += text;
+    emit({ type: "text", text });
+  };
+
+  // A tail that could still become a :tour node waits for its brace, so the page never shows half a node.
+  const write = (text: string): void => {
+    const pending = held + text;
+    const cut = pending.search(/:[a-z]*(\{[^}]*)?$/);
+    held = cut < 0 ? "" : pending.slice(cut);
+    const ready = cut < 0 ? pending : pending.slice(0, cut);
+    if (ready) send(ready);
+  };
+
+  const flush = (): void => {
+    const rest = held;
+    held = "";
+    if (rest) send(rest);
+  };
+
+  const respond = async (round: number): Promise<void> => {
+    const stream = client.messages.stream({
       model,
       max_tokens: 4096,
       output_config: { effort: "low" },
@@ -110,10 +139,14 @@ export const assistantTurn = async ({
       tool_choice: round < 3 ? { type: "auto" } : { type: "none" },
       messages: conversation,
     });
-    usage.push(response.usage);
-    if (response.stop_reason !== "tool_use") {
-      return response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n\n");
+    for await (const event of stream) {
+      if (event.type === "content_block_start" && event.content_block.type === "text" && reply) write("\n\n");
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") write(event.delta.text);
+      if (event.type === "content_block_stop") flush();
     }
+    const response = await stream.finalMessage();
+    usage.push(response.usage);
+    if (response.stop_reason !== "tool_use") return;
     const results: Anthropic.ToolResultBlockParam[] = [];
     for (const block of response.content) {
       if (block.type !== "tool_use") continue;
@@ -124,7 +157,7 @@ export const assistantTurn = async ({
     return respond(round + 1);
   };
 
-  const reply = await respond(1);
+  await respond(1);
   const result = found ?? (await findTrips({ db, filter, today }));
   return { turn: { ...result, parts, reply }, usage };
 };

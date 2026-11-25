@@ -1,4 +1,4 @@
-import type { AssistantPart, AssistantTurn } from "#shared/assistant"
+import { type AssistantPart, AssistantStream, type AssistantTurn } from "#shared/assistant"
 import type { RelaxStep, SearchFilter, SearchResult, Tour, Trip } from "#shared/search"
 import type { Chip } from "~/utils/chips"
 
@@ -101,7 +101,15 @@ export const $search = defineStore("search", () => {
     chat.value = "asking"
     try {
       const body = { filter: filter.value, messages: messages.value }
-      apply(await $fetch<AssistantTurn>("/api/assistant", { method: "POST", body }))
+      const stream = await $fetch<ReadableStream<Uint8Array>>("/api/assistant", {
+        method: "POST",
+        body,
+        responseType: "stream",
+      })
+      for await (const event of AssistantStream.read(stream)) {
+        if (event.type === "failed") throw new Error("the assistant stopped early")
+        if (event.type === "done") apply(event.turn)
+      }
       chat.value = "idle"
     } catch (error) {
       console.error("assistant failed", error)
