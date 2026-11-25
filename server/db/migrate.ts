@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/node-sqlite";
@@ -9,9 +9,7 @@ import { migrateSync } from "drizzle-orm/sqlite-core/async/session";
 type Hook = (client: DatabaseSync) => void;
 
 // A hook runs after only the migrations before it, so it writes into the schema of its own time, not the latest.
-export const migrate = async (file: string): Promise<void> => {
-  mkdirSync(dirname(file), { recursive: true });
-  const client = new DatabaseSync(file);
+export const migrate = async (client: DatabaseSync): Promise<void> => {
   const db = drizzle({ client });
   const migrationsFolder = join(import.meta.dirname, "migrations");
   const migrations = readMigrationFiles({ migrationsFolder });
@@ -26,5 +24,4 @@ export const migrate = async (file: string): Promise<void> => {
     db.transaction(() => hook(client));
   }
   migrateSync(migrations, db._.session);
-  client.close();
 };
