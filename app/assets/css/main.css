@@ -68,7 +68,7 @@
   --duration-exit: 200ms;
   --duration-pop: 300ms;
   --duration-enter: 350ms;
-  --duration-fact: 400ms;
+  --duration-fade: 400ms;
   --duration-move: 450ms;
   --duration-idle: 6s;
   --stagger: 40ms;
@@ -179,12 +179,12 @@
   opacity: 0;
   transform: translateY(0.75rem);
 }
-.fact-enter-active,
-.fact-leave-active {
-  transition: opacity var(--duration-fact) ease;
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--duration-fade) ease;
 }
-.fact-enter-from,
-.fact-leave-to {
+.fade-enter-from,
+.fade-leave-to {
   opacity: 0;
 }
 .chip-enter-active {
