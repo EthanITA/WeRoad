@@ -7,7 +7,7 @@ An assistant beside WeRoad's search page. It starts from the user's current sear
 ```sh
 pnpm install
 pnpm db:migrate  # creates .data/weroad.db and loads samples/*.json on the first run
-pnpm dev         # the app on localhost:3000
+pnpm dev         # migrates, then serves the app on localhost:3000
 pnpm build
 pnpm typecheck
 pnpm test
@@ -21,7 +21,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 ## Rules
 
 - The model never picks or names a trip. It turns each message into a change to one structured filter through one tool, and code searches, hides and ranks the trips, so an unbookable departure or a trip that isn't in the data can't reach the user through the model.
-- A departure is bookable when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. The rule lives in one query that every search and every relax step builds on.
+- A departure is bookable when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. The rule is `bookableTours(today)` in `server/utils/bookable-tours.ts`, a subquery that every search and every relax step selects from, so no code reads `tours` directly.
 - Today is pinned to 2026-10-16, the export date, through a `TODAY` setting, because the README's own "19–24 October" example only works on that clock.
 - `samples/*.json` stays as WeRoad sent it. Anything the data needs, such as a missing continent, is fixed in the migration that loads it.
 - All 50 FAQs go in the model's context, with no retrieval.
