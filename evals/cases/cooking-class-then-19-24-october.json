@@ -10,7 +10,7 @@
         "activities": ["cooking class"]
       },
       "mustShow": ["13-5", "15-5", "19-3"],
-      "mustNotShow": ["13-1", "15-1", "15-2", "19-5"]
+      "mustNotShow": ["1-10", "13-1", "15-1", "15-2", "19-5"]
     },
     {
       "user": "I only have 19–24 October",
