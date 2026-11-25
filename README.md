@@ -12,7 +12,7 @@ pnpm test              # server, eval-case and component tests
 pnpm eval              # runs evals/cases through the assistant, needs the key
 ```
 
-`pnpm eval` costs about a tenth of a dollar on Haiku 5.5 and writes a report into `evals/reports/`. `--runs 1 --case <name>` runs one case once, for a quick check.
+`pnpm eval` costs about $0.18 on Haiku 5.5, which is both modes and writes a report into `evals/reports/`. `--runs 1 --case <name>` runs one case once, for a quick check.
 
 The first `pnpm dev` creates `.data/weroad.db` from `samples/*.json`. The search works without a key, and the assistant and `pnpm eval` need it. Today is pinned to 16 October 2026, the date of the export, so the case's own "19–24 October" example has trips to show, and `TODAY=2026-11-25 pnpm dev` moves it. In dev, `/?fixture` shows one canned assistant turn without calling the model.
 
