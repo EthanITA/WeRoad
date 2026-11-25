@@ -1,0 +1,24 @@
+{
+  "id": "ljubljana-and-strasbourg-guard",
+  "note": "Ticket example 5: eight of the ten Balkan Christmas Markets departures are NOT_AVAILABLE with seats left, and 14-3 in Strasbourg is NOT_AVAILABLE at zero seats.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "Ljubljana and Lake Bled",
+      "filter": {
+        "destinations": ["Slovenia"]
+      },
+      "mustShow": ["42-9", "42-10"],
+      "mustNotShow": ["42-1", "42-2", "42-3", "42-4", "42-5", "42-6", "42-7", "42-8"]
+    },
+    {
+      "user": "or Strasbourg",
+      "filter": {
+        "destinations": ["Slovenia", "France"]
+      },
+      "mustShow": ["14-2", "14-4", "14-5", "14-6", "14-7", "14-9", "14-10", "42-9", "42-10"],
+      "mustNotShow": ["14-1", "14-3", "14-8", "42-8"]
+    }
+  ]
+}

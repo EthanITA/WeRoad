@@ -8,5 +8,5 @@ export default defineNuxtConfig({
   modules: ["@comark/nuxt", "@pinia/nuxt"],
   css: ["~/assets/css/main.css"],
   vite: { plugins: [tailwindcss()] },
-  typescript: { nodeTsConfig: { include: ["../scripts/**/*", "../drizzle.config.ts"] } },
+  typescript: { nodeTsConfig: { include: ["../scripts/**/*", "../drizzle.config.ts", "../evals/**/*"] } },
 })

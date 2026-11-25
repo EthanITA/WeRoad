@@ -1,0 +1,35 @@
+{
+  "id": "readme-cooking-class-from-the-bar",
+  "note": "The README's cooking class typed in the search bar: the first turn turns the text into an activity, and January keeps Costa Rica and Bali.",
+  "today": "2026-10-16",
+  "start": {
+    "text": "cooking class"
+  },
+  "turns": [
+    {
+      "user": "anything in January?",
+      "filter": {
+        "activities": ["cooking class"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        }
+      },
+      "mustShow": ["13-8", "13-9", "15-5", "15-6", "15-8", "15-9"],
+      "mustNotShow": ["13-7", "15-7", "15-10"]
+    },
+    {
+      "user": "under 1000",
+      "filter": {
+        "activities": ["cooking class"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        },
+        "maxPriceEur": 1000
+      },
+      "mustShow": ["15-6", "15-8", "15-9"],
+      "mustNotShow": ["13-8", "15-5", "15-7"]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "northern-lights-in-europe",
+  "note": "Iceland and Sweden have no continent in the export, so Europe keeps them only because the migration fills it, and Canada drops out.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "I want to see the Northern Lights",
+      "filter": {
+        "travelTypes": ["Northern Lights"]
+      },
+      "mustShow": ["9-1", "11-1", "41-3"],
+      "mustNotShow": ["9-4", "11-10"]
+    },
+    {
+      "user": "in Europe",
+      "filter": {
+        "travelTypes": ["Northern Lights"],
+        "continents": ["Europe"]
+      },
+      "mustShow": ["9-1", "9-2", "11-1", "11-5"],
+      "mustNotShow": ["9-4", "11-10", "41-3"]
+    }
+  ]
+}

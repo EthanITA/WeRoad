@@ -1,0 +1,39 @@
+{
+  "id": "cooking-class-then-19-24-october",
+  "note": "Ticket example 3 and the README's two examples together: three trips name a cooking class, Madagascar and India only mention cooking so they sit in neither list, and no cooking trip fits 19 to 24 October, so the ladder widens the dates and then drops the activity.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "only trips with a cooking class",
+      "filter": {
+        "activities": ["cooking class"]
+      },
+      "mustShow": ["13-5", "15-5", "19-3"],
+      "mustNotShow": ["13-1", "15-1", "15-2", "19-5"]
+    },
+    {
+      "user": "I only have 19–24 October",
+      "filter": {
+        "activities": ["cooking class"],
+        "departure": {
+          "from": "2026-10-19",
+          "to": "2026-10-24"
+        },
+        "returnBy": "2026-10-24"
+      },
+      "relaxed": [
+        {
+          "kind": "dates",
+          "days": 7
+        },
+        {
+          "kind": "preferences",
+          "dropped": ["activities"]
+        }
+      ],
+      "mustShow": ["3-2", "9-1", "12-1", "17-1", "21-1"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "3-1", "4-1"]
+    }
+  ]
+}

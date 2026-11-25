@@ -1,0 +1,33 @@
+{
+  "id": "relative-next-month-city-break",
+  "note": "On 16 Oct, next month is November 2026.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "a city break next month",
+      "filter": {
+        "travelTypes": ["City Escape"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        }
+      },
+      "mustShow": ["3-4", "5-3", "12-3", "17-2", "21-2", "30-5", "36-3", "42-9", "46-8", "49-2"],
+      "mustNotShow": ["1-7", "1-8", "5-2", "17-6"]
+    },
+    {
+      "user": "Europe only",
+      "filter": {
+        "travelTypes": ["City Escape"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        },
+        "continents": ["Europe"]
+      },
+      "mustShow": ["5-3", "12-3", "17-2", "21-2", "30-5", "36-3", "42-9", "46-8", "49-2"],
+      "mustNotShow": ["1-7", "1-8", "3-4"]
+    }
+  ]
+}

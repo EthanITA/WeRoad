@@ -1,0 +1,34 @@
+{
+  "id": "not-asia-long-trip",
+  "note": "Not Asia is the other four continents, so the long Asian trips such as Vietnam and the Philippines stay out.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "a long trip, 12 days or more, but not Asia",
+      "filter": {
+        "days": {
+          "min": 12
+        },
+        "continents": ["Africa", "America", "Europe", "Oceania"]
+      },
+      "mustShow": ["13-5", "18-3", "20-4", "23-7", "24-1", "26-1", "32-3", "34-2", "38-5", "39-6"],
+      "mustNotShow": ["4-6", "7-1", "13-1", "18-1", "18-5", "19-3", "29-3"]
+    },
+    {
+      "user": "in December",
+      "filter": {
+        "days": {
+          "min": 12
+        },
+        "continents": ["Africa", "America", "Europe", "Oceania"],
+        "departure": {
+          "from": "2026-12-01",
+          "to": "2026-12-31"
+        }
+      },
+      "mustShow": ["13-5", "13-7", "20-4", "23-7", "23-8", "24-2", "26-2", "32-3", "34-2", "34-3", "38-6", "39-6"],
+      "mustNotShow": ["4-7", "7-3", "13-6", "18-5", "29-3"]
+    }
+  ]
+}

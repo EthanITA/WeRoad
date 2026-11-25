@@ -1,0 +1,38 @@
+{
+  "id": "mood-only-party-filters-at-60",
+  "note": "Only party trips filters at the shared threshold of 60, which keeps five trips, and Balkan Christmas Markets and Australia at 57 stay out.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "only party trips",
+      "filter": {
+        "moods": [
+          {
+            "mood": "party",
+            "mode": "filter"
+          }
+        ]
+      },
+      "mustShow": ["5-3", "21-1", "27-6", "35-3", "46-2"],
+      "mustNotShow": ["5-1", "21-3", "27-1", "36-3", "37-4", "38-5", "42-9"]
+    },
+    {
+      "user": "in December",
+      "filter": {
+        "moods": [
+          {
+            "mood": "party",
+            "mode": "filter"
+          }
+        ],
+        "departure": {
+          "from": "2026-12-01",
+          "to": "2026-12-31"
+        }
+      },
+      "mustShow": ["5-6", "21-4", "27-6", "35-5", "46-10"],
+      "mustNotShow": ["35-4", "36-6", "42-10"]
+    }
+  ]
+}

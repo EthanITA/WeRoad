@@ -1,0 +1,47 @@
+{
+  "id": "bali-december-zero-results",
+  "note": "Ticket example 2: every Bali departure in December is NOT_AVAILABLE with seats left, so the strict search is empty and the ladder widens the dates by a week to January.",
+  "today": "2026-10-16",
+  "start": {
+    "text": "Bali"
+  },
+  "turns": [
+    {
+      "user": "in December",
+      "filter": {
+        "destinations": ["Indonesia"],
+        "departure": {
+          "from": "2026-12-01",
+          "to": "2026-12-31"
+        }
+      },
+      "relaxed": [
+        {
+          "kind": "dates",
+          "days": 7
+        }
+      ],
+      "mustShow": ["15-5", "15-6"],
+      "mustNotShow": ["15-2", "15-3", "15-4"]
+    },
+    {
+      "user": "under 1000 then",
+      "filter": {
+        "destinations": ["Indonesia"],
+        "departure": {
+          "from": "2026-12-01",
+          "to": "2026-12-31"
+        },
+        "maxPriceEur": 1000
+      },
+      "relaxed": [
+        {
+          "kind": "dates",
+          "days": 7
+        }
+      ],
+      "mustShow": ["15-6"],
+      "mustNotShow": ["15-2", "15-5"]
+    }
+  ]
+}

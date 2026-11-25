@@ -1,0 +1,31 @@
+{
+  "id": "relative-next-two-weeks",
+  "note": "On Friday 16 Oct, the next two weeks are 16 to 30 October, and back by the end of the month drops the trips that end in November.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "anything leaving in the next two weeks?",
+      "filter": {
+        "departure": {
+          "from": "2026-10-16",
+          "to": "2026-10-30"
+        }
+      },
+      "mustShow": ["3-2", "9-1", "12-1", "17-1", "21-1", "24-1", "45-3"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "3-1", "4-1"]
+    },
+    {
+      "user": "I have to be back by the end of the month",
+      "filter": {
+        "departure": {
+          "from": "2026-10-16",
+          "to": "2026-10-30"
+        },
+        "returnBy": "2026-10-31"
+      },
+      "mustShow": ["3-2", "9-1", "12-1", "17-1", "21-1"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "24-1", "45-3"]
+    }
+  ]
+}
