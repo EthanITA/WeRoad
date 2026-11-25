@@ -1,6 +1,6 @@
 # Choices
 
-The model never picks a trip. It turns each message into a change to one search filter, and code runs the search, hides every departure that can't be booked and widens the search when nothing matches. So never showing a sold-out departure and never ending on zero results hold in code, whatever the model writes.
+The model never picks a trip. It turns each message into a change to one search filter, and code runs the search, hides every departure that can't be booked and widens the search when nothing matches. So a sold-out departure can't reach the user whatever the model writes, and an empty search goes down a fixed ladder in code before the user sees it.
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ One Nuxt page with the search bar, the result list and a chat that starts from w
 
 ## What I left out
 
-Auth, booking, real integrations, personalisation, other languages and a polished UI, because each one takes time from what decides whether the assistant works: the filter it produces and the trips it may show. There's no deployed link, because it runs from the README with a key in `.env` and a public page would spend the key on anyone who opens it. There's no FAQ retrieval, because all 50 fit in a cached prompt of about 14k tokens, and no LLM judge in the eval, because the output is a filter, and exact match is free, repeatable and says which field missed.
+Auth, booking, real integrations, personalisation, other languages and a polished UI, because each one takes time from what decides whether the assistant works: the filter it produces and the trips it may show. There's no deployed link, because it runs from the README with a key in `.env` and a public page would spend the key on anyone who opens it. There's no FAQ retrieval, because all 50 fit in context, and with the instructions and the tools they make a cached prefix of about 14k tokens, and no LLM judge in the eval, because the output is a filter, and exact match is free, repeatable and says which field missed.
 
 ## Never a departure you can't book
 
@@ -45,7 +45,7 @@ When the search finds nothing, [code relaxes it in a fixed order](../server/util
 5. widen destinations to their continents
 6. drop the dates
 
-Each step keeps the ones before it, and the result lists the steps that ran, so the page and the reply say what was widened. The order goes from what a traveller bends most easily, a few days or a bit of budget, to what defines the trip, the place and the dates. "I only have 19–24 October" finds nothing on 16 October, and the first step finds Athens, Iceland, Copenhagen, Transylvania and Morocco. The ladder runs on the plain search page too. In the eval, 27 turns found nothing before the ladder and none after it. I considered nearest-miss scoring, which ranks every departure by how far it misses each constraint, and picked the ladder because one ordered list is easier to explain to a user and to test.
+Each step keeps the ones before it, and the result lists the steps that ran, so the page and the reply say what was widened. The order goes from what a traveller bends most easily, a few days or a bit of budget, to what defines the trip, the place and the dates. "I only have 19–24 October" finds nothing on 16 October, and the first step finds Athens, Iceland, Copenhagen, Transylvania and Morocco. The ladder runs on the plain search page too. In the eval, 27 turns found nothing before the ladder and none after it. It can still end empty, because no step drops the budget or the age band. A budget below €199 finds nothing even after the 20% raise, because the cheapest bookable departure costs €239, and the 18-25 age band finds nothing in Oceania. I considered nearest-miss scoring, which ranks every departure by how far it misses each constraint, and picked the ladder because one ordered list is easier to explain to a user and to test.
 
 ## Moods rank, and filter only when asked
 
@@ -66,7 +66,7 @@ The assistant runs Claude Haiku 5.5 at effort low. Both models ran the full eval
 
 Haiku is 13 times cheaper and 0.8 s faster at the median. Its two misses are one turn that read "19–24 October" as a start on 19 October only, and one flights answer from the right article without its card. On a search page, where every second is felt, that trade goes to Haiku.
 
-After a search the model sees the filter, the relax steps, the number of trips and only the destination and tour ids of the first six. On the first runs Haiku wrote titles, prices and dates into its reply although the prompt said not to, so I took them out of what it sees. The instructions and the FAQs are a cached system prompt, and the current search is a note after the latest message, so the cached part never changes between turns. The [prompt](../server/utils/prompt.ts) changed once from eval misses, and one more change I reverted, because the model then kept the bar text instead of turning it into fields in 11 of 60 turns.
+After a search the model sees the filter, the relax steps, the number of trips and for each of the first six trips only its destination and up to three tour ids. On the first runs Haiku wrote titles, prices and dates into its reply although the prompt said not to, so I took them out of what it sees. The instructions and the FAQs are a cached system prompt, and the current search is a note after the latest message, so the cached part never changes between turns. The [prompt](../server/utils/prompt.ts) changed once from eval misses, and one more change I reverted, because the model then kept the bar text instead of turning it into fields in 11 of 60 turns.
 
 ## Strict tool schemas are off
 
