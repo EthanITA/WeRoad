@@ -39,3 +39,25 @@ it("finds an activity in the itinerary highlights", async () => {
   const { results } = await find({ activities: ["cooking class"] });
   expect(results.map(({ id }) => id)).toEqual([19, 13, 15]);
 });
+
+it("drops the budget once raising it finds nothing", async () => {
+  const { relaxed, results } = await find({ maxPriceEur: 100 });
+  expect(relaxed).toEqual([{ kind: "budget", percent: 20 }, { kind: "budget-dropped" }]);
+  expect(results).toHaveLength(50);
+});
+
+it("drops the place last and keeps the age band", async () => {
+  const youngest = await find({ ageBand: "18-25" });
+  const oceania = await find({ continents: ["Oceania"], ageBand: "18-25" });
+  const australia = await find({ destinations: ["Australia"], ageBand: "18-25", maxPriceEur: 100 });
+  expect(oceania.relaxed).toEqual([{ kind: "place-dropped" }]);
+  expect(australia.relaxed).toEqual([
+    { kind: "budget", percent: 20 },
+    { kind: "destinations" },
+    { kind: "budget-dropped" },
+    { kind: "place-dropped" },
+  ]);
+  expect(youngest.results.length).toBeGreaterThan(0);
+  expect(oceania.results).toEqual(youngest.results);
+  expect(australia.results).toEqual(youngest.results);
+});

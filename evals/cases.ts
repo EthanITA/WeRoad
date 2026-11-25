@@ -12,6 +12,8 @@ const RelaxStep = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("moods") }),
   z.strictObject({ kind: z.literal("destinations") }),
   z.strictObject({ kind: z.literal("dates-dropped") }),
+  z.strictObject({ kind: z.literal("budget-dropped") }),
+  z.strictObject({ kind: z.literal("place-dropped") }),
 ]) satisfies z.ZodType<Step>;
 
 const EvalTurn = z.strictObject({

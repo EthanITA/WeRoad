@@ -50,7 +50,9 @@ export type RelaxStep =
   | { kind: "preferences"; dropped: (keyof SearchFilter)[] }
   | { kind: "moods" }
   | { kind: "destinations" }
-  | { kind: "dates-dropped" };
+  | { kind: "dates-dropped" }
+  | { kind: "budget-dropped" }
+  | { kind: "place-dropped" };
 
 export interface Tour {
   id: string;

@@ -60,4 +60,23 @@ const dropDates: Rung = ({ departure, returnBy, ...filter }) => {
   return { filter, step: { kind: "dates-dropped" } };
 };
 
-export const ladder: Rung[] = [widenDates, raiseBudget, dropPreferences, rankMoods, widenDestinations, dropDates];
+const dropBudget: Rung = ({ maxPriceEur, ...filter }) => {
+  if (!maxPriceEur) return undefined;
+  return { filter, step: { kind: "budget-dropped" } };
+};
+
+const dropPlace: Rung = ({ destinations, continents, ...filter }) => {
+  if (!destinations && !continents) return undefined;
+  return { filter, step: { kind: "place-dropped" } };
+};
+
+export const ladder: Rung[] = [
+  widenDates,
+  raiseBudget,
+  dropPreferences,
+  rankMoods,
+  widenDestinations,
+  dropDates,
+  dropBudget,
+  dropPlace,
+];

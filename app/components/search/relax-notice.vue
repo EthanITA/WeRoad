@@ -10,6 +10,8 @@ const SAY: Say = {
   moods: () => "turned your mood filter into a ranking",
   destinations: () => "widened your destinations to their continents",
   "dates-dropped": () => "dropped your dates",
+  "budget-dropped": () => "dropped your budget",
+  "place-dropped": () => "dropped your destinations",
 }
 
 const say = <K extends RelaxStep["kind"]>(step: Extract<RelaxStep, { kind: K }>): string => SAY[step.kind](step)
