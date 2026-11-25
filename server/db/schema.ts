@@ -1,16 +1,5 @@
 import { index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-
-const SalesStatus = [
-  "PLANNED",
-  "ALMOST_CONFIRMED",
-  "CONFIRMED",
-  "ALMOST_FULL",
-  "WAITING_LIST",
-  "SOLD_OUT",
-  "NOT_AVAILABLE",
-] as const;
-
-const Continent = ["Africa", "America", "Asia", "Europe", "Oceania"] as const;
+import { AgeBand, Continent, PhysicalRating, SalesStatus } from "../../shared/catalog.ts";
 
 export const travels = sqliteTable("travels", {
   id: integer().primaryKey(),
@@ -26,7 +15,7 @@ export const travels = sqliteTable("travels", {
   arrivalAirportCode: text().notNull(),
   arrivalAirportCity: text().notNull(),
   travelStyle: text().notNull(),
-  physicalRating: text({ enum: ["LOW", "MEDIUM", "HIGH"] }).notNull(),
+  physicalRating: text({ enum: PhysicalRating }).notNull(),
   moodParty: integer().notNull(),
   moodRelax: integer().notNull(),
   moodNature: integer().notNull(),
@@ -81,7 +70,7 @@ export const tours = sqliteTable(
     paxBooked: integer().notNull(),
     privateRoomBookable: integer({ mode: "boolean" }).notNull(),
     isWomenOnly: integer({ mode: "boolean" }).notNull(),
-    ageBand: text({ enum: ["18-25", "25-35", "25-49"] }).notNull(),
+    ageBand: text({ enum: AgeBand }).notNull(),
   },
   (table) => [index("tours_travel_id").on(table.travelId)],
 );
