@@ -64,12 +64,15 @@ const matchTrips = async ({ db, filter, today }: Search): Promise<Trip[]> => {
         destinationLabel: travels.destinationLabel,
         continent: travels.continent,
         numberOfDays: travels.numberOfDays,
+        ratingValue: travels.ratingValue,
+        ratingCount: travels.ratingCount,
       },
       tour: {
         id: bookable.id,
         startingDate: bookable.startingDate,
         endingDate: bookable.endingDate,
         priceEur: bookable.priceEur,
+        basePriceEur: bookable.basePriceEur,
         seatsLeft: bookable.seatsLeft,
         salesStatus: bookable.salesStatus,
         isConfirmed: bookable.isConfirmed,
@@ -95,10 +98,11 @@ const matchTrips = async ({ db, filter, today }: Search): Promise<Trip[]> => {
     )
     .orderBy(...byMood, asc(bookable.startingDate), asc(bookable.id));
   const trips = new Map<number, Trip>();
-  for (const { trip, tour } of rows) {
-    const found = trips.get(trip.id);
-    if (found) found.tours.push(tour);
-    else trips.set(trip.id, { ...trip, tours: [tour] });
+  for (const { trip: { ratingValue, ratingCount, ...trip }, tour: { basePriceEur, ...tour } } of rows) {
+    const rating = ratingValue && ratingCount ? { value: ratingValue, count: ratingCount } : undefined;
+    const found: Trip = trips.get(trip.id) ?? { ...trip, rating, tours: [] };
+    found.tours.push(basePriceEur ? { ...tour, basePriceEur } : tour);
+    trips.set(trip.id, found);
   }
   return [...trips.values()];
 };

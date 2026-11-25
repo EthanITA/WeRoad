@@ -17,6 +17,19 @@ it("widens the README's 19 to 24 October by a week and stops at the first rung w
   expect(results.flatMap(({ tours }) => tours.map(({ id }) => id))).toEqual(["12-1", "9-1", "21-1", "17-1", "3-2"]);
 });
 
+it("sends the old price of a discounted departure and the rating of a rated trip", async () => {
+  const { results } = await find({ destinations: ["Greece", "Slovenia"] });
+  const cards = results.map(({ id, rating, tours }) => ({
+    id,
+    rating,
+    oldPrices: tours.flatMap(({ id, basePriceEur }) => (basePriceEur ? [`${id} ${basePriceEur}`] : [])),
+  }));
+  expect(cards).toEqual([
+    { id: 12, rating: { value: 5, count: 26 }, oldPrices: ["12-1 349"] },
+    { id: 42, rating: undefined, oldPrices: ["42-9 849"] },
+  ]);
+});
+
 it("filters on an explicit mood at 60 and only ranks on a plain one", async () => {
   const only = await find({ moods: [{ mood: "party", mode: "filter" }] });
   const ranked = await find({ moods: [{ mood: "party", mode: "rank" }] });
