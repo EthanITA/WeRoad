@@ -3,4 +3,5 @@ export default defineNuxtConfig({
   future: { compatibilityVersion: 5 },
   ssr: false,
   devtools: { enabled: true },
+  typescript: { nodeTsConfig: { include: ["../scripts/**/*", "../drizzle.config.ts"] } },
 })
