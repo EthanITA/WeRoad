@@ -46,6 +46,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 - `undefined` for no value, and `null` only where a database column or foreign JSON needs it.
 - No comments unless they say why. Kebab-case file names.
 - `/` frames the site at `runtimeConfig.public.weroadUrl` with the assistant as a panel over it, and `/search` is the plain search page with the bar. Whether the panel is closed, open or expanded is `panel` in the `$search` store.
+- `app/assets/css/main.css` holds WeRoad's tokens, the `typo-*` utilities and the Vue transition classes. The look lives in the primitives in `app/components/ui/`, with state on a `data-*` attribute that their scoped style selects. Other components use Tailwind for layout and a `typo-*` class for text, and set a token colour only where the design spec names one, such as violet on the assistant's sparkle or the scoped styles of the launcher, panel, chat and trip card.
 - pnpm only.
 
 ## Branches and commits

@@ -1,30 +1,35 @@
 <script lang="ts" setup>
-const { as = "section", variant = "flat" } = defineProps<{
-  as?: "article" | "section"
-  variant?: "flat" | "raised" | "panel"
+const {
+  as = "div",
+  tone = "white",
+  pad = "none",
+} = defineProps<{
+  as?: "div" | "article" | "section"
+  tone?: "white" | "sunken" | "ai"
+  pad?: "none" | "sm" | "md"
 }>()
 </script>
 
 <template>
-  <component :is="as" class="card" :data-variant="variant"><slot /></component>
+  <component :is="as" class="card" :data-tone="tone" :data-pad="pad"><slot /></component>
 </template>
 
 <style scoped>
 @reference "~/assets/css/main.css";
 
 .card {
-  @apply border border-slate-200;
+  @apply rounded-xl border border-gray-300 bg-white;
 }
-
-.card[data-variant="flat"] {
-  @apply rounded-lg bg-white p-3;
+.card[data-tone="sunken"] {
+  @apply bg-gray-100;
 }
-
-.card[data-variant="raised"] {
-  @apply rounded-xl bg-white p-4 shadow-sm;
+.card[data-tone="ai"] {
+  @apply border-highlights-200 bg-highlights-50;
 }
-
-.card[data-variant="panel"] {
-  @apply rounded-2xl bg-slate-50 p-4;
+.card[data-pad="sm"] {
+  @apply p-3;
+}
+.card[data-pad="md"] {
+  @apply p-4;
 }
 </style>

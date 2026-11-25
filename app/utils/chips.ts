@@ -1,10 +1,14 @@
 import { moodFilterScore, type SearchFilter } from "#shared/search"
 
 export interface Chip {
+  id: string
   key: keyof SearchFilter
   label: string
+  value?: string
   mode?: "rank" | "filter"
 }
+
+type Draft = Omit<Chip, "id">
 
 const FIELDS: Record<keyof SearchFilter, string> = {
   text: "text",
@@ -21,39 +25,69 @@ const FIELDS: Record<keyof SearchFilter, string> = {
   moods: "moods",
 }
 
-const list = (key: keyof SearchFilter, label: string): Chip[] => [{ key, label }]
+const one = (key: keyof SearchFilter, label: string): Draft[] => [{ key, label }]
 
-const LABELS: Record<keyof SearchFilter, (filter: SearchFilter) => Chip[]> = {
-  text: ({ text }) => (text ? list("text", `“${text}”`) : []),
-  destinations: ({ destinations = [] }) => destinations.map((label) => ({ key: "destinations", label })),
-  continents: ({ continents = [] }) => continents.map((label) => ({ key: "continents", label })),
+const each = (key: keyof SearchFilter, values: readonly string[] = []): Draft[] =>
+  values.map((value) => ({ key, label: value, value }))
+
+const LABELS: Record<keyof SearchFilter, (filter: SearchFilter) => Draft[]> = {
+  text: ({ text }) => (text ? one("text", `“${text}”`) : []),
+  destinations: ({ destinations }) => each("destinations", destinations),
+  continents: ({ continents }) => each("continents", continents),
   departure: ({ departure }) =>
-    departure ? list("departure", `leaves ${Format.range(departure.from, departure.to)}`) : [],
-  returnBy: ({ returnBy }) => (returnBy ? list("returnBy", `back by ${Format.day(returnBy)}`) : []),
+    departure ? one("departure", `leaves ${Format.range(departure.from, departure.to)}`) : [],
+  returnBy: ({ returnBy }) => (returnBy ? one("returnBy", `back by ${Format.day(returnBy)}`) : []),
   days: ({ days }) => {
     if (!days) return []
     const { min, max } = days
-    if (min && max) return list("days", `${min} to ${max} days`)
-    return list("days", min ? `${min}+ days` : `up to ${max} days`)
+    if (min && max) return one("days", `${min} to ${max} days`)
+    return one("days", min ? `${min}+ days` : `up to ${max} days`)
   },
-  maxPriceEur: ({ maxPriceEur }) => (maxPriceEur ? list("maxPriceEur", `under ${Format.price(maxPriceEur)}`) : []),
-  travelTypes: ({ travelTypes = [] }) => travelTypes.map((label) => ({ key: "travelTypes", label })),
-  activities: ({ activities = [] }) => activities.map((label) => ({ key: "activities", label })),
+  maxPriceEur: ({ maxPriceEur }) => (maxPriceEur ? one("maxPriceEur", `under ${Format.price(maxPriceEur)}`) : []),
+  travelTypes: ({ travelTypes }) => each("travelTypes", travelTypes),
+  activities: ({ activities }) => each("activities", activities),
   maxPhysical: ({ maxPhysical }) =>
-    maxPhysical ? list("maxPhysical", `effort up to ${maxPhysical.toLowerCase()}`) : [],
-  ageBand: ({ ageBand }) => (ageBand ? list("ageBand", `ages ${ageBand}`) : []),
+    maxPhysical ? one("maxPhysical", `effort up to ${maxPhysical.toLowerCase()}`) : [],
+  ageBand: ({ ageBand }) => (ageBand ? one("ageBand", `ages ${ageBand}`) : []),
   moods: ({ moods = [] }) =>
     moods.map(({ mood, mode }) => ({
       key: "moods",
       mode,
+      value: mood,
       label: mode === "filter" ? `only ${mood}, ${moodFilterScore}+` : `ranked by ${mood}`,
     })),
 }
 
-const of = (filter: SearchFilter): Chip[] => Object.values(LABELS).flatMap((label) => label(filter))
+const kept = <T>(list: T[] = [], value?: string, name: (item: T) => string = String): T[] | undefined => {
+  const rest = list.filter((item) => name(item) !== value)
+  return rest.length ? rest : undefined
+}
 
-const cleared = (keys: (keyof SearchFilter)[]): Chip[] => keys.map((key) => ({ key, label: FIELDS[key] }))
+const REMOVE: Record<keyof SearchFilter, (filter: SearchFilter, value?: string) => SearchFilter> = {
+  text: ({ text, ...rest }) => rest,
+  destinations: ({ destinations, ...rest }, value) => ({ ...rest, destinations: kept(destinations, value) }),
+  continents: ({ continents, ...rest }, value) => ({ ...rest, continents: kept(continents, value) }),
+  departure: ({ departure, returnBy, ...rest }) => rest,
+  returnBy: ({ returnBy, ...rest }) => rest,
+  days: ({ days, ...rest }) => rest,
+  maxPriceEur: ({ maxPriceEur, ...rest }) => rest,
+  travelTypes: ({ travelTypes, ...rest }, value) => ({ ...rest, travelTypes: kept(travelTypes, value) }),
+  activities: ({ activities, ...rest }, value) => ({ ...rest, activities: kept(activities, value) }),
+  maxPhysical: ({ maxPhysical, ...rest }) => rest,
+  ageBand: ({ ageBand, ...rest }) => rest,
+  moods: ({ moods, ...rest }, value) => ({ ...rest, moods: kept(moods, value, ({ mood }) => mood) }),
+}
+
+const of = (filter: SearchFilter): Chip[] =>
+  Object.values(LABELS)
+    .flatMap((label) => label(filter))
+    .map((chip) => ({ ...chip, id: `${chip.key}:${chip.value ?? ""}` }))
+
+const cleared = (keys: (keyof SearchFilter)[]): Chip[] =>
+  keys.map((key) => ({ id: `cleared:${key}`, key, label: FIELDS[key] }))
 
 const named = (keys: (keyof SearchFilter)[]): string => keys.map((key) => FIELDS[key]).join(", ")
 
-export const Chips = { cleared, named, of }
+const remove = (filter: SearchFilter, { key, value }: Chip): SearchFilter => REMOVE[key](filter, value)
+
+export const Chips = { cleared, named, of, remove }

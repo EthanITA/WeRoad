@@ -13,11 +13,11 @@ const render = async (text: string) => {
 it("renders a trip card for each :tour id the server returned", async () => {
   $search().apply(assistantTurn)
   const wrapper = await render(assistantTurn.reply)
-  expect(wrapper.findAll("article")).toHaveLength(2)
+  expect(wrapper.findAll(".tour-card")).toHaveLength(2)
 })
 
 it("renders nothing for a :tour id the server did not return", async () => {
   $search().apply(assistantTurn)
   const wrapper = await render(':tour{id="15-5"}')
-  expect(wrapper.findAll("article")).toHaveLength(0)
+  expect(wrapper.findAll(".tour-card")).toHaveLength(0)
 })

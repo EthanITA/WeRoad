@@ -1,31 +1,53 @@
 <script lang="ts" setup>
-const { state = "set" } = defineProps<{ state?: "set" | "cleared"; mode?: "rank" | "filter" }>()
+const {
+  state = "idle",
+  size = "sm",
+  removable = false,
+  fresh = false,
+} = defineProps<{
+  state?: "idle" | "selected" | "rank" | "cleared"
+  size?: "sm" | "md"
+  removable?: boolean
+  fresh?: boolean
+}>()
+
+const emit = defineEmits<{ remove: [] }>()
 </script>
 
 <template>
-  <li class="chip" :data-state="state" :data-mode="mode"><slot /></li>
+  <span class="chip" :data-state="state" :data-size="size" :data-fresh="fresh">
+    <UiIcon v-if="state === 'rank'" name="swap-vertical" size="sm" class="text-gray-500" />
+    <slot />
+    <button v-if="removable" type="button" class="chip-remove" aria-label="Remove this filter" @click="emit('remove')">
+      <UiIcon name="close" size="sm" />
+    </button>
+  </span>
 </template>
 
 <style scoped>
 @reference "~/assets/css/main.css";
 
 .chip {
-  @apply rounded-full px-2.5 py-0.5 text-xs;
+  @apply inline-flex min-h-9 items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-sm font-medium whitespace-nowrap text-gray-800;
+  transition:
+    border-color var(--duration-hover),
+    background-color var(--duration-hover),
+    box-shadow 1.2s;
 }
-
-.chip[data-state="set"] {
-  @apply bg-slate-100 text-slate-700;
+.chip[data-size="md"] {
+  @apply min-h-11 gap-2 px-4 py-1.5 text-base;
 }
-
-.chip[data-mode="filter"] {
-  @apply bg-amber-100 text-amber-900;
+.chip[data-state="selected"] {
+  @apply border-gray-900 bg-gray-50 text-gray-900;
 }
-
-.chip[data-mode="rank"] {
-  @apply bg-sky-100 text-sky-900;
-}
-
 .chip[data-state="cleared"] {
-  @apply border border-dashed border-slate-300 text-slate-400 line-through;
+  @apply border-dashed bg-transparent text-gray-400 line-through;
+}
+.chip[data-fresh="true"] {
+  @apply ring-2 ring-highlights-300;
+  transition-duration: var(--duration-hover), var(--duration-hover), 0s;
+}
+.chip-remove {
+  @apply -mr-1.5 grid size-6 cursor-pointer place-items-center rounded-sm transition-colors duration-(--duration-hover) hover:bg-gray-300;
 }
 </style>

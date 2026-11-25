@@ -3,7 +3,7 @@ defineProps<{ text: string }>()
 </script>
 
 <template>
-  <div class="prose prose-sm max-w-none prose-slate">
+  <UiProse>
     <Markdown :value="text" />
-  </div>
+  </UiProse>
 </template>

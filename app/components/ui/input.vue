@@ -10,6 +10,6 @@ const model = defineModel<string>({ required: true })
 @reference "~/assets/css/main.css";
 
 .input {
-  @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900;
+  @apply h-11 min-w-0 rounded-md border border-gray-300 bg-white px-3 text-base text-gray-800 transition-colors duration-(--duration-hover) placeholder:text-gray-400 hover:border-gray-400 focus-visible:border-gray-900 focus-visible:bg-gray-50 focus-visible:outline-none;
 }
 </style>
