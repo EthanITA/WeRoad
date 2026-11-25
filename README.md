@@ -1,5 +1,21 @@
 # AI full stack hiring test
 
+## Run it
+
+An assistant beside WeRoad's search page, built on Nuxt and SQLite. It needs Node 24 or later and pnpm, and `corepack enable` picks the pnpm version `package.json` pins.
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env   # then put your Anthropic key after ANTHROPIC_API_KEY=
+pnpm dev               # migrates the database, then serves http://localhost:3000
+pnpm test              # server, eval-case and component tests
+pnpm eval              # runs evals/cases through the assistant, needs the key
+```
+
+The first `pnpm dev` creates `.data/weroad.db` from `samples/*.json`. The search works without a key, and the assistant and `pnpm eval` need it. Today is pinned to 16 October 2026, the date of the export, so the case's own "19–24 October" example has trips to show, and `TODAY=2026-11-25 pnpm dev` moves it. In dev, `/?fixture` shows one canned assistant turn without calling the model.
+
+`CLAUDE.md` holds the repo's rules and `.claude/agents/` the subagents the build used.
+
 ## Use case
 
 WeRoad sells small-group trips. Users find them on a search page: a free-text bar, dates, filters and a list of results. Many users don't know yet what they want, and a good share of text searches return nothing even when matching trips exist.
