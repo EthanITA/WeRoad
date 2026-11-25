@@ -1,34 +1,51 @@
 <script lang="ts" setup>
-const { as = "aside" } = defineProps<{ tone: "warning" | "error"; title?: string; as?: "aside" | "p" }>()
+import type { IconName } from "./icon.vue"
+
+const { tone = "sand", icon = "information-outline" } = defineProps<{
+  tone?: "sand" | "warning" | "error"
+  title?: string
+  icon?: IconName
+}>()
 </script>
 
 <template>
-  <component :is="as" class="notice" :data-tone="tone">
+  <aside class="notice" :data-tone="tone">
+    <UiIcon :name="icon" />
     <p v-if="title" class="notice-title">{{ title }}</p>
-    <slot />
-  </component>
+    <div class="notice-body"><slot /></div>
+    <div v-if="$slots.action" class="notice-action"><slot name="action" /></div>
+  </aside>
 </template>
 
 <style scoped>
 @reference "~/assets/css/main.css";
 
 .notice {
-  @apply text-sm;
+  @apply grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 rounded-lg border px-4 py-3 text-sm;
 }
-
-.notice[data-tone="warning"] {
-  @apply rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900;
-}
-
-.notice[data-tone="error"] {
-  @apply text-red-700;
-}
-
 .notice-title {
-  @apply font-medium;
+  @apply font-semibold;
 }
-
-.notice :slotted(ul) {
-  @apply mt-1 list-disc pl-5;
+.notice-body,
+.notice-action {
+  @apply col-start-2;
+}
+.notice-action {
+  @apply mt-1.5 justify-self-start;
+}
+.notice[data-tone="sand"] {
+  @apply border-sand-300 bg-sand-100 text-gray-700;
+}
+.notice[data-tone="sand"] .notice-title {
+  @apply text-gray-800;
+}
+.notice[data-tone="sand"] > .icon {
+  @apply text-secondary;
+}
+.notice[data-tone="warning"] {
+  @apply border-warning-200 bg-warning-50 text-warning-800;
+}
+.notice[data-tone="error"] {
+  @apply border-error-200 bg-error-50 text-error-800;
 }
 </style>

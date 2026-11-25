@@ -1,8 +1,10 @@
 import type { SalesStatus } from "#shared/catalog"
+import type { IconName } from "~/components/ui/icon.vue"
 
 export interface StatusBadge {
   label: string
   tone: "neutral" | "secondary" | "success" | "hot"
+  icon?: IconName
 }
 
 const price = (eur: number): string =>
@@ -20,7 +22,7 @@ const status = (sales: SalesStatus): StatusBadge | undefined => {
     PLANNED: { label: "Available", tone: "neutral" },
     ALMOST_CONFIRMED: { label: "Almost confirmed", tone: "secondary" },
     CONFIRMED: { label: "Confirmed", tone: "success" },
-    ALMOST_FULL: { label: "Last seats", tone: "hot" },
+    ALMOST_FULL: { label: "Last seats", tone: "hot", icon: "fire" },
   }
   return BADGES[sales]
 }
