@@ -18,6 +18,10 @@ pnpm db:generate # writes a migration after a change to server/db/schema.ts
 
 SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, which is never committed. Migrations live in `server/db/migrations/`: the first creates the schema and the second loads `samples/*.json`. A `before.ts` beside a migration runs once per database, right before that migration's SQL, so a later migration never loads the samples again. To reload them, delete the file and run `pnpm db:migrate`.
 
+## Evals
+
+`evals/cases/*.json` holds one conversation per file, 2 to 4 turns on the case's `today`, with the whole filter expected after each turn, the relax steps when the strict search is empty, the FAQ ids an answer may cite, and tour ids that must and must not show. The ids come from the migrated database, and `evals/cases.test.ts` fails when a `mustShow` id is one `bookableTours` hides.
+
 ## Rules
 
 - The model never picks or names a trip. It turns each message into a change to one structured filter through one tool, and code searches, hides and ranks the trips, so an unbookable departure or a trip that isn't in the data can't reach the user through the model.
