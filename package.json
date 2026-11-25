@@ -12,6 +12,7 @@
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
+    "eval": "node --env-file-if-exists=.env evals/run.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.ts",
     "postinstall": "nuxt prepare"
