@@ -14,7 +14,7 @@ pnpm eval              # runs evals/cases through the assistant, needs the key
 
 `pnpm eval` costs about $0.18 on Haiku 5.5, which is both modes and writes a report into `evals/reports/`. `--runs 1 --case <name>` runs one case once, for a quick check.
 
-The first `pnpm dev` creates `.data/weroad.db` from `samples/*.json`. The search works without a key, and the assistant and `pnpm eval` need it. Today is pinned to 16 October 2026, the date of the export, so the case's own "19–24 October" example has trips to show, and `TODAY=2026-11-25 pnpm dev` moves it. In dev, `/?fixture` shows one canned assistant turn without calling the model.
+The first `pnpm dev` creates `.data/weroad.db` from `samples/*.json`. The search works without a key, and the assistant and `pnpm eval` need it. Today is pinned to 16 October 2026, the date of the export, so the case's own "19–24 October" example has trips to show, and `TODAY=2026-11-25 pnpm dev` moves it. In dev, `/search?fixture` shows one canned assistant turn without calling the model.
 
 `docs/choices.md` explains what I built, what I left out and why. `CLAUDE.md` holds the repo's rules and `.claude/agents/` the subagents the build used.
 

@@ -45,6 +45,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 - Const arrow functions, with explicit return types on exports. `interface` for object shapes, `type` for unions.
 - `undefined` for no value, and `null` only where a database column or foreign JSON needs it.
 - No comments unless they say why. Kebab-case file names.
+- `/` frames the site at `runtimeConfig.public.weroadUrl` with the assistant as a panel over it, and `/search` is the plain search page with the bar. Whether the panel is closed, open or expanded is `panel` in the `$search` store.
 - pnpm only.
 
 ## Branches and commits

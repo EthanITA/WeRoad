@@ -13,6 +13,7 @@ export default defineNuxtConfig({
       ],
     },
   },
+  runtimeConfig: { public: { weroadUrl: "https://www.weroad.it/" } },
   modules: ["@comark/nuxt", "@pinia/nuxt"],
   css: ["~/assets/css/main.css"],
   vite: { plugins: [tailwindcss()] },

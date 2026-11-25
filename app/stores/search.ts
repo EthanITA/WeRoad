@@ -18,12 +18,15 @@ export interface BookableTour {
 
 type Status = "idle" | "loading" | "failed"
 
+type Panel = "closed" | "open" | "expanded"
+
 export const $search = defineStore("search", () => {
   const filter = ref<SearchFilter>({})
   const turns = ref<ChatTurn[]>([])
   const results = ref<Trip[]>([])
   const relaxed = ref<RelaxStep[]>([])
   const status = ref<Status>("idle")
+  const panel = ref<Panel>("closed")
 
   const bookable = computed(
     () =>
@@ -81,5 +84,5 @@ export const $search = defineStore("search", () => {
     }
   }
 
-  return { filter, turns, results, relaxed, status, bookable, apply, ask, search, submitBar }
+  return { filter, turns, results, relaxed, status, panel, bookable, apply, ask, search, submitBar }
 })
