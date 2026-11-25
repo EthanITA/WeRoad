@@ -34,7 +34,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 - `samples/*.json` stays as WeRoad sent it. Anything the data needs, such as a missing continent, is fixed in the migration that loads it.
 - All 50 FAQs go in the model's context, with no retrieval.
 - A plain mood word ranks the trips by its score. Only an explicit ask such as "only party trips" filters, at `moodFilterScore`, 60, in `shared/search.ts`.
-- Zero results go down the ladder in `server/utils/relax.ts`, which stops at the first rung with trips: dates a week wider each side, budget up 20%, drop the text, activities, types, length and effort, turn a mood filter back into ranking, widen destinations to their continents, drop the dates. Each rung keeps the ones before it, and the result lists the rungs that ran so the reply can say what it relaxed.
+- Zero results go down the ladder in `server/utils/relax.ts`, which stops at the first rung with trips: dates a week wider each side, budget up 20%, drop the text, activities, types, length and effort, turn a mood filter back into ranking, widen destinations to their continents, drop the dates, drop the budget, drop the destinations and continents. Each rung keeps the ones before it, and the result lists the rungs that ran so the reply can say what it relaxed. The age band is never dropped, because it comes from the user's own age.
 - Out of scope: auth, booking, integrations, personalisation, other languages and a polished UI.
 
 ## Code
