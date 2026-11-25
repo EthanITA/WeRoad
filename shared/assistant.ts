@@ -1,4 +1,8 @@
+import z from "zod";
 import type { SearchPatch, SearchResult } from "./search.ts";
+
+export const ChatMessage = z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1) });
+export type ChatMessage = z.infer<typeof ChatMessage>;
 
 export interface AssistantTools {
   update_search: SearchPatch;
