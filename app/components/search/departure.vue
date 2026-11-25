@@ -9,7 +9,12 @@ const badge = computed(() => Format.status(tour.salesStatus))
 <template>
   <li class="departure">
     <span class="departure-dates">{{ Format.range(tour.startingDate, tour.endingDate) }}</span>
-    <span class="departure-price">{{ Format.price(tour.priceEur) }}</span>
+    <span class="departure-price">
+      {{ Format.price(tour.priceEur) }}
+      <span v-if="tour.basePriceEur && tour.basePriceEur > tour.priceEur" class="departure-base">
+        {{ Format.price(tour.basePriceEur) }}
+      </span>
+    </span>
     <span class="flex flex-wrap items-center gap-1.5">
       <UiBadge v-if="badge" :tone="badge.tone" :icon="badge.icon">{{ badge.label }}</UiBadge>
       <span class="departure-seats" :data-hot="tour.salesStatus === 'ALMOST_FULL'">
@@ -30,6 +35,9 @@ const badge = computed(() => Format.status(tour.salesStatus))
 }
 .departure-price {
   @apply row-span-2 grid justify-items-end text-base/5.5 font-bold text-secondary tabular-nums;
+}
+.departure-base {
+  @apply text-xs font-normal text-gray-500 line-through;
 }
 .departure-seats {
   @apply text-xs text-gray-500;

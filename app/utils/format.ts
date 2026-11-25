@@ -10,6 +10,13 @@ export interface StatusBadge {
 const price = (eur: number): string =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(eur)
 
+const score = (value: number): string =>
+  new Intl.NumberFormat("en-IE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
+
+const count = (value: number): string => new Intl.NumberFormat("en-IE").format(value)
+
+const discount = (price: number, base: number): string => `-${Math.round((1 - price / base) * 100)}%`
+
 const day = (iso: string): string =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso))
 
@@ -27,4 +34,4 @@ const status = (sales: SalesStatus): StatusBadge | undefined => {
   return BADGES[sales]
 }
 
-export const Format = { day, plural, price, range, status }
+export const Format = { count, day, discount, plural, price, range, score, status }

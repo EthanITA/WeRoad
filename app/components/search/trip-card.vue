@@ -9,7 +9,11 @@ const card = useTemplateRef("card")
 const all = ref(false)
 
 const shown = computed(() => (all.value ? trip.tours : trip.tours.slice(0, 3)))
-const from = computed(() => Math.min(...trip.tours.map(({ priceEur }) => priceEur)))
+const cheapest = computed(() => trip.tours.reduce((low, tour) => (tour.priceEur < low.priceEur ? tour : low)))
+const was = computed(() => {
+  const { priceEur, basePriceEur } = cheapest.value
+  return basePriceEur && basePriceEur > priceEur ? basePriceEur : undefined
+})
 const hot = computed(() => shown.value.some(({ salesStatus }) => salesStatus === "ALMOST_FULL"))
 const flashing = computed(() => search.flash === trip.id)
 
@@ -36,8 +40,13 @@ watch(flashing, (on) => {
     <div class="trip-body">
       <p class="line-clamp-2 min-h-10 typo-meta">{{ trip.title }}</p>
       <p class="flex items-center justify-between gap-3 typo-meta">
-        <span>{{ trip.numberOfDays }} days</span>
-        <span>{{ trip.tours.length }} {{ Format.plural(trip.tours.length, "departure") }}</span>
+        <span>
+          {{ trip.numberOfDays }} days, {{ trip.tours.length }} {{ Format.plural(trip.tours.length, "departure") }}
+        </span>
+        <span v-if="trip.rating" class="flex items-center gap-1 font-semibold text-gray-800">
+          <UiIcon name="star" size="sm" class="text-secondary" />{{ Format.score(trip.rating.value) }}
+          <span class="font-normal text-gray-500">({{ Format.count(trip.rating.count) }})</span>
+        </span>
       </p>
       <ul class="flex flex-col">
         <SearchDeparture v-for="tour in shown" :key="tour.id" :tour="tour" />
@@ -52,7 +61,11 @@ watch(flashing, (on) => {
     <footer class="trip-foot">
       <p class="grid">
         <span class="typo-label">From</span>
-        <span class="typo-price">{{ Format.price(from) }}</span>
+        <span class="typo-price">{{ Format.price(cheapest.priceEur) }}</span>
+        <span v-if="was" class="trip-was">
+          <s>{{ Format.price(was) }}</s>
+          <UiBadge tone="secondary">{{ Format.discount(cheapest.priceEur, was) }}</UiBadge>
+        </span>
       </p>
       <UiButton :href="trip.url" :target="target" @click="follow">See trip</UiButton>
     </footer>
@@ -83,5 +96,8 @@ watch(flashing, (on) => {
 }
 .trip-foot {
   @apply flex items-end justify-between gap-3 border-t border-gray-200 px-4 py-3.5;
+}
+.trip-was {
+  @apply flex items-center gap-2 text-sm text-gray-600;
 }
 </style>
