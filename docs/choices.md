@@ -55,18 +55,18 @@ Each trip scores 0 to 100 on party, relax, nature, culture and history, and the 
 
 ## Haiku 5.5 against Sonnet 5.5
 
-The assistant runs Claude Haiku 5.5 at effort low. Both models ran the full eval on the same code, and the reports are in the repo: [Haiku 5.5](../evals/reports/2026-11-25T09-47-43-claude-haiku-5-5.md) and [Sonnet 5.5](../evals/reports/2026-11-25T09-51-16-claude-sonnet-5-5.md).
+The assistant runs Claude Haiku 5.5 at effort low. Both models ran the full eval on the same code, and the reports are in the repo: [Haiku 5.5](../evals/reports/2026-11-25T10-48-36-claude-haiku-5-5.md) and [Sonnet 5.5](../evals/reports/2026-11-25T10-52-06-claude-sonnet-5-5.md).
 
 | | Haiku 5.5 | Sonnet 5.5 |
 | --- | --- | --- |
-| Filter exactly right, own state | 191/192 | 192/192 |
+| Filter exactly right, own state | 192/192 | 192/192 |
 | Filter exactly right, reset each turn | 192/192 | 192/192 |
 | FAQ cited right, own state | 191/192 | 192/192 |
-| Latency per turn, p50 and p95 | 2.1 s and 3.0 s | 2.9 s and 4.0 s |
-| Cost per turn | $0.00047 | $0.00617 |
+| Latency per turn, p50 and p95 | 2.1 s and 3.1 s | 2.7 s and 3.9 s |
+| Cost per turn | $0.00047 | $0.00624 |
 | Unbookable tours shown | 0 | 0 |
 
-Haiku is 13 times cheaper and 0.8 s faster at the median. Its two misses are one turn that read "19–24 October" as a start on 19 October only, and one flights answer from the right article without its card. On a search page, where every second is felt, that trade goes to Haiku.
+Haiku is 13 times cheaper and 0.6 s faster at the median. Its one miss is a turn that only changed the budget and showed the refund article from the turn before again. On a search page, where every second is felt, that trade goes to Haiku.
 
 After a search the model sees the filter, the relax steps, the number of trips and for each of the first six trips only its destination and up to three tour ids. On the first runs Haiku wrote titles, prices and dates into its reply although the prompt said not to, so I took them out of what it sees. The instructions and the FAQs are a cached system prompt, and the current search is a note after the latest message, so the cached part never changes between turns. The [prompt](../server/utils/prompt.ts) changed twice from eval misses. The model sees only the text of its earlier replies, so after one FAQ answer it often answered the next question without the card, and one line telling it so took that from 9 misses in 20 replays of one conversation to 0 in 40. One more change I reverted, because the model then kept the bar text instead of turning it into fields in 11 of 60 turns.
 
