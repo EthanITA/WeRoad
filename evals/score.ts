@@ -1,3 +1,4 @@
+import type Anthropic from "@anthropic-ai/sdk";
 import z from "zod";
 import type { AssistantTurn } from "../shared/assistant.ts";
 import { SearchFilter, type SearchResult } from "../shared/search.ts";
@@ -5,13 +6,6 @@ import type { EvalTurn } from "./cases.ts";
 
 export const Model = z.enum(["claude-haiku-5-5", "claude-sonnet-5-5"]);
 export type Model = z.infer<typeof Model>;
-
-export interface Usage {
-  input_tokens: number;
-  output_tokens: number;
-  cache_creation_input_tokens: number | null; // external contract
-  cache_read_input_tokens: number | null; // external contract
-}
 
 export interface TurnScore {
   fields: Partial<Record<keyof SearchFilter, boolean>>;
@@ -34,7 +28,7 @@ export interface ScoreInput {
 }
 
 // $ a million tokens under 100k-token prompts and 5-minute writes, platform.claude.com/docs/en/about-claude/pricing
-export const costUsd = (model: Model, usage: Usage[]): number => {
+export const costUsd = (model: Model, usage: Anthropic.Usage[]): number => {
   const price = {
     "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
     "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },

@@ -23,7 +23,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 
 `evals/cases/*.json` holds one conversation per file, 2 to 4 turns on the case's `today`, with the whole filter expected after each turn, the relax steps when the strict search is empty, the FAQ ids an answer may cite, and tour ids that must and must not show. The ids come from the migrated database, and `evals/cases.test.ts` runs the real search on every expected filter and fails when its relax steps, its first trip or the tours it shows disagree with the case.
 
-`pnpm eval` runs each case `--runs` times, 3 by default, through `assistantTurn` both ways. Own state, the headline, starts each turn from the filter the model left, and reset starts it from the expected filter, so a turn exact only on reset inherited its miss. Every field scores by equality except activities, which pass when the model's activities show the case's tours, and the command exits 1 on an error or an unbookable tour. Until `feat/assistant` lands, `evals/assistant-stub.ts` stands in for `assistantTurn`.
+`pnpm eval` runs each case `--runs` times, 3 by default, through `assistantTurn` both ways. Own state, the headline, starts each turn from the filter the model left, and reset starts it from the expected filter, so a turn exact only on reset inherited its miss. Every field scores by equality except activities, which pass when the model's activities show the case's tours, and the command exits 1 on an error or an unbookable tour.
 
 ## Rules
 
