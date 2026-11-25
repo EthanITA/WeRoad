@@ -1,9 +1,15 @@
 <script lang="ts" setup>
-const { tone = "accent" } = defineProps<{ href: string; tone?: "accent" | "quiet" }>()
+const { target = "_blank", tone = "accent" } = defineProps<{
+  href: string
+  target?: string
+  tone?: "accent" | "quiet"
+}>()
 </script>
 
 <template>
-  <a :href="href" target="_blank" rel="noopener" class="link" :data-tone="tone"><slot /></a>
+  <a :href="href" :target="target" :rel="target === '_blank' ? 'noopener' : undefined" class="link" :data-tone="tone">
+    <slot />
+  </a>
 </template>
 
 <style scoped>

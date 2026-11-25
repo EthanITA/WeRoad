@@ -3,6 +3,7 @@ const {
   variant = "primary",
   size = "md",
   type = "button",
+  target = "_blank",
   square = false,
   block = false,
   loading = false,
@@ -11,6 +12,7 @@ const {
   size?: "sm" | "md" | "lg"
   type?: "button" | "submit"
   href?: string
+  target?: string
   square?: boolean
   block?: boolean
   loading?: boolean
@@ -21,8 +23,8 @@ const {
   <a
     v-if="href"
     :href="href"
-    target="_blank"
-    rel="noopener"
+    :target="target"
+    :rel="target === '_blank' ? 'noopener' : undefined"
     class="button"
     :data-variant="variant"
     :data-size="size"

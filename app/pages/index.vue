@@ -2,6 +2,8 @@
 const search = $search()
 const { weroadUrl } = useRuntimeConfig().public
 
+provide(tripTarget, "weroad")
+
 const BACK = { expanded: "open", open: "closed", closed: "closed" } as const
 
 const back = (): void => {
@@ -13,7 +15,7 @@ onMounted(() => search.search({}))
 
 <template>
   <main @keydown.esc="back">
-    <iframe :src="weroadUrl" title="WeRoad" class="fixed inset-0 size-full border-0" />
+    <iframe :src="weroadUrl" name="weroad" title="WeRoad" class="fixed inset-0 size-full border-0" />
     <Transition name="scrim">
       <div v-if="search.panel === 'expanded'" class="scrim" @click="search.panel = 'open'" />
     </Transition>

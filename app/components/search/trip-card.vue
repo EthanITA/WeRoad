@@ -4,6 +4,7 @@ import type { Trip } from "#shared/search"
 const { trip } = defineProps<{ trip: Trip }>()
 
 const search = $search()
+const target = inject(tripTarget, "_blank")
 const card = useTemplateRef("card")
 const all = ref(false)
 
@@ -11,6 +12,10 @@ const shown = computed(() => (all.value ? trip.tours : trip.tours.slice(0, 3)))
 const from = computed(() => Math.min(...trip.tours.map(({ priceEur }) => priceEur)))
 const hot = computed(() => shown.value.some(({ salesStatus }) => salesStatus === "ALMOST_FULL"))
 const flashing = computed(() => search.flash === trip.id)
+
+const follow = (): void => {
+  if (search.panel === "expanded") search.panel = "open"
+}
 
 watch(flashing, (on) => {
   if (on) card.value?.scrollIntoView({ behavior: scrollBehavior(), block: "center" })
@@ -24,7 +29,7 @@ watch(flashing, (on) => {
         <UiIcon name="map-marker-outline" size="sm" />{{ trip.destination }}, {{ trip.continent }}
       </p>
       <h3 class="trip-name">
-        <UiLink :href="trip.url" tone="quiet">{{ trip.destinationLabel }}</UiLink>
+        <UiLink :href="trip.url" :target="target" tone="quiet" @click="follow">{{ trip.destinationLabel }}</UiLink>
       </h3>
       <UiBadge v-if="hot" tone="dark" icon="fire" class="trip-flag">Last seats</UiBadge>
     </header>
@@ -49,7 +54,7 @@ watch(flashing, (on) => {
         <span class="typo-label">From</span>
         <span class="typo-price">{{ Format.price(from) }}</span>
       </p>
-      <UiButton :href="trip.url">See trip</UiButton>
+      <UiButton :href="trip.url" :target="target" @click="follow">See trip</UiButton>
     </footer>
   </article>
 </template>
