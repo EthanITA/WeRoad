@@ -12,6 +12,7 @@ export interface TurnScore {
   exact: boolean;
   shows: boolean;
   faq: boolean;
+  cited: number[];
   firstTrip?: boolean;
   zeroBefore: boolean;
   zeroBeforeExpected: boolean;
@@ -79,6 +80,7 @@ export const scoreTurn = async ({ expected, actual, bookable, find }: ScoreInput
     exact: Object.values(fields).every(Boolean),
     shows: showsExpected(shown, expected),
     faq: cited.every((id) => expected.faq.includes(id)) && !cited.length === !expected.faq.length,
+    cited,
     ...(expected.firstTrip && { firstTrip: actual.results[0]?.id === expected.firstTrip }),
     zeroBefore: actual.relaxed.length > 0,
     zeroBeforeExpected: expected.relaxed.length > 0,
