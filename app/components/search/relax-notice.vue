@@ -20,9 +20,13 @@ defineProps<{ steps: RelaxStep[] }>()
 </script>
 
 <template>
-  <UiNotice v-if="steps.length" tone="warning" title="Nothing matched exactly, so I widened the search.">
-    <ul>
-      <li v-for="step in steps" :key="step.kind">{{ say(step) }}</li>
-    </ul>
-  </UiNotice>
+  <Transition name="expand">
+    <div v-if="steps.length">
+      <UiNotice icon="arrow-expand-horizontal" title="Nothing matched exactly, so I widened the search.">
+        <ul>
+          <li v-for="step in steps" :key="step.kind">{{ say(step) }}</li>
+        </ul>
+      </UiNotice>
+    </div>
+  </Transition>
 </template>
