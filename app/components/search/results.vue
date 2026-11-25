@@ -6,9 +6,9 @@ const search = $search()
   <section class="flex flex-col gap-3">
     <SearchFilterChips :filter="search.filter" />
     <SearchRelaxNotice :steps="search.relaxed" />
-    <p v-if="search.status === 'failed'" role="alert" class="text-sm text-red-700">
+    <UiNotice v-if="search.status === 'failed'" as="p" tone="error" role="alert">
       The search failed, so the list below is out of date.
-    </p>
+    </UiNotice>
     <p class="text-sm text-slate-500">{{ search.results.length }} trips</p>
     <SearchTripCard v-for="trip in search.results" :key="trip.id" :trip="trip" :tours="trip.tours" />
   </section>

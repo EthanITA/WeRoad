@@ -5,7 +5,7 @@ defineProps<{ trip: Trip; tours: Tour[] }>()
 </script>
 
 <template>
-  <article class="my-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+  <UiCard as="article" variant="raised" class="my-3">
     <h3 class="text-base font-semibold text-slate-900">
       <a :href="trip.url" target="_blank" rel="noopener" class="hover:underline">{{ trip.destinationLabel }}</a>
     </h3>
@@ -17,5 +17,5 @@ defineProps<{ trip: Trip; tours: Tour[] }>()
         <span>{{ Format.price(tour.priceEur) }}, {{ tour.seatsLeft }} seats left</span>
       </li>
     </ul>
-  </article>
+  </UiCard>
 </template>
