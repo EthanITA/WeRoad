@@ -20,7 +20,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 
 ## Evals
 
-`evals/cases/*.json` holds one conversation per file, 2 to 4 turns on the case's `today`, with the whole filter expected after each turn, the relax steps when the strict search is empty, the FAQ ids an answer may cite, and tour ids that must and must not show. The ids come from the migrated database, and `evals/cases.test.ts` fails when a `mustShow` id is one `bookableTours` hides.
+`evals/cases/*.json` holds one conversation per file, 2 to 4 turns on the case's `today`, with the whole filter expected after each turn, the relax steps when the strict search is empty, the FAQ ids an answer may cite, and tour ids that must and must not show. The ids come from the migrated database, and `evals/cases.test.ts` runs the real search on every expected filter and fails when its relax steps, its first trip or the tours it shows disagree with the case.
 
 ## Rules
 
