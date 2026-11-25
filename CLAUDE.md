@@ -24,7 +24,8 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 
 ## Rules
 
-- The model never picks or names a trip. It turns each message into a change to one structured filter through one tool, and code searches, hides and ranks the trips, so an unbookable departure or a trip that isn't in the data can't reach the user through the model.
+- The model never adds a trip. It turns each message into a change to one structured filter through `update_search`, code searches, hides and ranks the trips, and the model sees only the destinations and tour ids of the first results, so its Comark reply can show a trip only as a `:tour{id}` node, which the page renders only for a tour in the results. An unbookable departure or a trip that isn't in the data can't reach the user through the model.
+- `assistantTurn` in `server/utils/assistant.ts` is the one path that `POST /api/assistant` and the eval call. It runs Claude Haiku 5.5 at effort low with two tools, `update_search` and `answer_faq`, whose input zod checks before anything runs, and a failed check goes back to the model as a tool error. The instructions in `server/utils/prompt.ts` and the FAQs sit in a cached system prompt with today after them, and the current search is a system note after the latest message. A turn is usually two calls, one for the tools and one for the reply after the search result. The SDK reads `ANTHROPIC_API_KEY` from the environment.
 - A departure is bookable when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. The rule is `bookableTours(today)` in `server/utils/bookable-tours.ts`, a subquery that every search and every relax step selects from, so no code reads `tours` directly.
 - Today is pinned to 2026-10-16, the export date, through the `TODAY` setting in `server/utils/env.ts`, because the README's own "19–24 October" example only works on that clock.
 - `samples/*.json` stays as WeRoad sent it. Anything the data needs, such as a missing continent, is fixed in the migration that loads it.
@@ -36,7 +37,7 @@ SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, w
 ## Code
 
 - TypeScript only. Nuxt with `ssr: false`, on `future.compatibilityVersion: 5`, and Pinia for shared state. Version 5 turns off Nitro's h3 auto-imports, so server code imports them from `h3`.
-- `shared/` holds what the app and the server both import: `catalog.ts` for the data's enums, `search.ts` for the filter, the `update_search` patch and the result, and `assistant.ts` for the assistant's parts.
+- `shared/` holds what the app and the server both import: `catalog.ts` for the data's enums, `search.ts` for the filter, the `update_search` patch and the result, and `assistant.ts` for the chat message and the assistant's parts.
 - Every external input (JSON files, environment, request bodies) goes through a zod v4 schema once, at the edge. No `as` on data.
 - Const arrow functions, with explicit return types on exports. `interface` for object shapes, `type` for unions.
 - `undefined` for no value, and `null` only where a database column or foreign JSON needs it.
