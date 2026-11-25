@@ -24,16 +24,19 @@ export type AssistantEvent =
   | { type: "failed" };
 
 export const AssistantStream = {
-  contentType: "application/x-ndjson",
-  encode: (event: AssistantEvent): string => `${JSON.stringify(event)}\n`,
+  contentType: "text/event-stream",
+  encode: (event: AssistantEvent): string => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`,
   async *read(body: ReadableStream<Uint8Array>): AsyncGenerator<AssistantEvent> {
     const reader = body.getReader();
     const decoder = new TextDecoder();
     let pending = "";
     for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-      const lines = `${pending}${decoder.decode(chunk.value, { stream: true })}`.split("\n");
-      pending = lines.pop() ?? "";
-      for (const line of lines) yield JSON.parse(line);
+      const frames = `${pending}${decoder.decode(chunk.value, { stream: true })}`.split("\n\n");
+      pending = frames.pop() ?? "";
+      for (const frame of frames) {
+        const data = frame.split("\n").find((line) => line.startsWith("data: "));
+        if (data) yield JSON.parse(data.slice("data: ".length));
+      }
     }
   },
 };
