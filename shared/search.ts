@@ -1,6 +1,8 @@
 import z from "zod";
 import { AgeBand, Continent, Mood, PhysicalRating, type SalesStatus } from "./catalog.ts";
 
+export const moodFilterScore = 60;
+
 export const SearchFilter = z.object({
   text: z.string().min(1).optional(),
   destinations: z.array(z.string()).min(1).optional(),
