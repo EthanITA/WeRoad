@@ -34,7 +34,7 @@ const tryExample = (): void => {
       <div v-if="teaser && !search.seen" class="teaser">
         <p class="typo-label">Not sure where to go?</p>
         <button type="button" class="teaser-try" @click="tryExample">
-          <Transition name="fact" mode="out-in">
+          <Transition name="fade" mode="out-in">
             <span :key="example">{{ example }}</span>
           </Transition>
           <UiIcon name="arrow-right" size="sm" />

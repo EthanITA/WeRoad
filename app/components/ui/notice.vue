@@ -12,7 +12,7 @@ const { tone = "sand", icon = "information-outline" } = defineProps<{
   <aside class="notice" :data-tone="tone">
     <UiIcon :name="icon" />
     <p v-if="title" class="notice-title">{{ title }}</p>
-    <div class="notice-body"><slot /></div>
+    <div v-if="$slots.default" class="notice-body"><slot /></div>
     <div v-if="$slots.action" class="notice-action"><slot name="action" /></div>
   </aside>
 </template>

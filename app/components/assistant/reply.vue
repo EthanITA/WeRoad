@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-defineProps<{ text: string }>()
+defineProps<{ text: string; streaming?: boolean }>()
 </script>
 
 <template>
-  <UiProse>
+  <UiProse :data-streaming="streaming">
     <Markdown :value="text" />
   </UiProse>
 </template>

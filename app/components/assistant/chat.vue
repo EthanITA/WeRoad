@@ -3,11 +3,26 @@ const search = $search()
 const scroller = useTemplateRef("scroller")
 const composer = useTemplateRef("composer")
 
+const bottom = (behavior: ScrollBehavior): void => {
+  nextTick(() => scroller.value?.scrollTo({ top: scroller.value.scrollHeight, behavior }))
+}
+
+const growth = computed(() => {
+  const last = search.turns.at(-1)
+  return last?.role === "assistant" ? `${last.parts.length}:${last.relaxed.length}:${last.reply.length}` : ""
+})
+
+const follow = (behavior: ScrollBehavior): void => {
+  const box = scroller.value
+  if (box && box.scrollHeight - box.scrollTop - box.clientHeight <= 48) bottom(behavior)
+}
+
 watch(
   () => [search.turns.length, search.chat],
-  () =>
-    nextTick(() => scroller.value?.scrollTo({ top: scroller.value.scrollHeight, behavior: scrollBehavior() })),
+  () => (search.turns.at(-1)?.role === "user" ? bottom(scrollBehavior()) : follow(scrollBehavior())),
 )
+
+watch(growth, () => follow("instant"))
 
 defineExpose({ focus: (): void => composer.value?.focus() })
 </script>
@@ -21,9 +36,14 @@ defineExpose({ focus: (): void => composer.value?.focus() })
     </header>
     <div ref="scroller" class="assistant-scroll">
       <AssistantEmpty v-if="!search.turns.length" />
-      <AssistantTurn v-for="(turn, index) in search.turns" :key="index" :turn="turn" />
+      <AssistantTurn
+        v-for="(turn, index) in search.turns"
+        :key="index"
+        :turn="turn"
+        :streaming="search.chat === 'streaming' && index === search.turns.length - 1"
+      />
       <Transition name="bubble">
-        <AssistantThinking v-if="search.chat === 'asking'" />
+        <UiBubble v-if="search.chat === 'waiting'" loading>Working on your search</UiBubble>
       </Transition>
       <UiNotice
         v-if="search.chat === 'failed'"
@@ -33,6 +53,19 @@ defineExpose({ focus: (): void => composer.value?.focus() })
         role="alert"
       >
         Your search is unchanged.
+        <template #action>
+          <UiButton variant="outline" size="sm" @click="search.askAgain()">
+            <UiIcon name="refresh" size="sm" />Send it again
+          </UiButton>
+        </template>
+      </UiNotice>
+      <UiNotice
+        v-else-if="search.chat === 'stopped'"
+        tone="error"
+        icon="alert-circle-outline"
+        title="The answer stopped early."
+        role="alert"
+      >
         <template #action>
           <UiButton variant="outline" size="sm" @click="search.askAgain()">
             <UiIcon name="refresh" size="sm" />Send it again
