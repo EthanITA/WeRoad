@@ -1,17 +1,11 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expect, it, onTestFinished } from "vitest";
+import { expect, it } from "vitest";
 import { migrate } from "./migrate.ts";
 
 it("loads the samples once and keeps them through a second migrate", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "weroad-"));
-  onTestFinished(() => rmSync(dir, { recursive: true }));
-  const file = join(dir, "weroad.db");
-  await migrate(file);
-  await migrate(file);
-  const client = new DatabaseSync(file, { readOnly: true });
+  const client = new DatabaseSync(":memory:");
+  await migrate(client);
+  await migrate(client);
   const count = (from: string): unknown => client.prepare(`SELECT count(*) AS n FROM ${from}`).get()?.n;
   expect({
     travels: count("travels"),
