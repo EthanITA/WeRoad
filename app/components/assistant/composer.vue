@@ -3,14 +3,13 @@ const search = $search()
 const input = useTemplateRef("input")
 const message = ref("")
 
-const asking = computed(() => search.chat === "asking")
 const placeholder = computed(() =>
   search.turns.length ? "Refine your search" : "Japan in March, under 2000 euros, culture",
 )
 
 const send = (): void => {
   const text = message.value.trim()
-  if (!text || asking.value) return
+  if (!text || search.answering) return
   message.value = ""
   search.ask(text)
 }
@@ -37,7 +36,7 @@ defineExpose({ focus: (): void => input.value?.focus({ preventScroll: true }) })
         class="max-h-32 min-w-0 flex-1 resize-none bg-transparent py-2 pr-1 pl-2.5 text-base/tight outline-none field-sizing-content"
         @keydown.enter="enter"
       />
-      <UiButton type="submit" square :disabled="asking || !message.trim()" aria-label="Send">
+      <UiButton type="submit" square :disabled="search.answering || !message.trim()" aria-label="Send">
         <UiIcon name="arrow-forward" />
       </UiButton>
     </UiInputBar>

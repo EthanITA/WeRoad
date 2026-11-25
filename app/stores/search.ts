@@ -1,10 +1,15 @@
-import { type AssistantPart, AssistantStream, type AssistantTurn } from "#shared/assistant"
+import { type AssistantPart, AssistantStream, type AssistantTurn, type ChatMessage } from "#shared/assistant"
 import type { RelaxStep, SearchFilter, SearchResult, Tour, Trip } from "#shared/search"
 import type { Chip } from "~/utils/chips"
 
-export type ChatTurn =
-  | { role: "user"; text: string }
-  | { role: "assistant"; parts: AssistantPart[]; relaxed: RelaxStep[]; reply: string }
+export interface AnswerTurn {
+  role: "assistant"
+  parts: AssistantPart[]
+  relaxed: RelaxStep[]
+  reply: string
+}
+
+export type ChatTurn = { role: "user"; text: string } | AnswerTurn
 
 export interface BarInput {
   text: string
@@ -19,7 +24,7 @@ export interface BookableTour {
 
 type Status = "booting" | "idle" | "loading" | "failed"
 
-type Chat = "idle" | "asking" | "failed"
+type Chat = "idle" | "waiting" | "streaming" | "failed" | "stopped"
 
 type Panel = "closed" | "open" | "expanded"
 
@@ -38,6 +43,7 @@ export const $search = defineStore("search", () => {
   let tried: SearchFilter = {}
   let unsent = ""
   let fading: ReturnType<typeof setTimeout> | undefined
+  let asked: AbortController | undefined
 
   const bookable = computed(
     () =>
@@ -48,9 +54,15 @@ export const $search = defineStore("search", () => {
 
   const departures = computed(() => results.value.flatMap((trip) => trip.tours).length)
 
+  const answering = computed(() => chat.value === "waiting" || chat.value === "streaming")
+
   const messages = computed(() =>
-    turns.value.map((turn) =>
-      turn.role === "user" ? { role: turn.role, content: turn.text } : { role: turn.role, content: turn.reply },
+    turns.value.flatMap((turn): ChatMessage[] =>
+      turn.role === "user"
+        ? [{ role: turn.role, content: turn.text }]
+        : turn.reply
+          ? [{ role: turn.role, content: turn.reply }]
+          : [],
     ),
   )
 
@@ -82,12 +94,11 @@ export const $search = defineStore("search", () => {
 
   const removeChip = (chip: Chip): Promise<void> => search(Chips.remove(filter.value, chip))
 
-  const apply = (turn: AssistantTurn): void => {
+  const freshen = (result: SearchResult): void => {
     const before = new Set(Chips.of(filter.value).map(({ id }) => id))
-    land(turn)
-    turns.value.push({ role: "assistant", parts: turn.parts, relaxed: turn.relaxed, reply: turn.reply })
+    land(result)
     fresh.value = new Set(
-      Chips.of(turn.filter)
+      Chips.of(result.filter)
         .map(({ id }) => id)
         .filter((id) => !before.has(id)),
     )
@@ -95,33 +106,66 @@ export const $search = defineStore("search", () => {
     fading = setTimeout(() => (fresh.value = new Set()), 2400)
   }
 
+  const apply = (turn: AssistantTurn): void => {
+    freshen(turn)
+    turns.value.push({ role: "assistant", parts: turn.parts, relaxed: turn.relaxed, reply: turn.reply })
+  }
+
   const ask = async (text: string): Promise<void> => {
-    if (chat.value === "asking") return
+    if (answering.value) return
     turns.value.push({ role: "user", text })
-    chat.value = "asking"
+    chat.value = "waiting"
+    const { signal } = (asked = new AbortController())
+    let answer: AnswerTurn | undefined
+    const start = (): AnswerTurn => {
+      if (answer) return answer
+      answer = reactive<AnswerTurn>({ role: "assistant", parts: [], relaxed: [], reply: "" })
+      turns.value.push(answer)
+      chat.value = "streaming"
+      return answer
+    }
     try {
       const body = { filter: filter.value, messages: messages.value }
       const stream = await $fetch<ReadableStream<Uint8Array>>("/api/assistant", {
         method: "POST",
         body,
+        signal,
         responseType: "stream",
       })
       for await (const event of AssistantStream.read(stream)) {
-        if (event.type === "failed") throw new Error("the assistant stopped early")
-        if (event.type === "done") apply(event.turn)
+        if (event.type === "failed") throw new Error("the answer failed on the server")
+        const turn = start()
+        if (event.type === "part") turn.parts.push(event.part)
+        else if (event.type === "results") {
+          freshen(event.result)
+          turn.relaxed = event.result.relaxed
+        } else if (event.type === "text") turn.reply += event.text
+        else {
+          land(event.turn)
+          Object.assign(turn, { parts: event.turn.parts, relaxed: event.turn.relaxed, reply: event.turn.reply })
+          chat.value = "idle"
+        }
       }
-      chat.value = "idle"
+      if (chat.value !== "idle") throw new Error("the answer ended before done")
     } catch (error) {
+      if (signal.aborted) return
       console.error("assistant failed", error)
-      turns.value.pop()
       unsent = text
-      chat.value = "failed"
+      if (answer) chat.value = "stopped"
+      else {
+        turns.value.pop()
+        chat.value = "failed"
+      }
     }
   }
 
-  const askAgain = (): Promise<void> => ask(unsent)
+  const askAgain = (): Promise<void> => {
+    if (chat.value === "stopped") turns.value.splice(-2)
+    return ask(unsent)
+  }
 
   const resetChat = (): void => {
+    asked?.abort()
     turns.value = []
     chat.value = "idle"
   }
@@ -156,6 +200,7 @@ export const $search = defineStore("search", () => {
     seen,
     fresh,
     flash,
+    answering,
     bookable,
     departures,
     apply,
