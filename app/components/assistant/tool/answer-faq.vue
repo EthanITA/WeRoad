@@ -5,10 +5,11 @@ defineProps<{ faq: AssistantTools["answer_faq"] }>()
 </script>
 
 <template>
-  <UiCard class="flex flex-col gap-1">
-    <h4 class="text-xs font-medium text-slate-500">From the FAQ</h4>
-    <a :href="faq.url" target="_blank" rel="noopener" class="text-sm font-medium text-sky-700 underline">
-      {{ faq.title }}
-    </a>
+  <UiCard pad="sm" class="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-0.5">
+    <UiIcon name="help-circle-outline" class="row-span-2 mt-0.5 text-secondary" />
+    <p class="typo-label">From the help centre</p>
+    <UiLink :href="faq.url" class="inline-flex items-center gap-1 text-sm">
+      {{ faq.title }}<UiIcon name="open-in-new" size="sm" />
+    </UiLink>
   </UiCard>
 </template>

@@ -1,34 +1,63 @@
 <script lang="ts" setup>
 const search = $search()
+const scroller = useTemplateRef("scroller")
+const composer = useTemplateRef("composer")
 
-const message = ref("")
+watch(
+  () => [search.turns.length, search.chat],
+  () =>
+    nextTick(() => scroller.value?.scrollTo({ top: scroller.value.scrollHeight, behavior: scrollBehavior() })),
+)
 
-const send = async (): Promise<void> => {
-  const text = message.value.trim()
-  if (!text) return
-  message.value = ""
-  await search.ask(text)
-}
+defineExpose({ focus: (): void => composer.value?.focus() })
 </script>
 
 <template>
-  <UiCard variant="panel" class="flex flex-col gap-3">
-    <h2 class="text-sm font-semibold text-slate-900">Trip assistant</h2>
-    <div class="flex flex-col gap-3">
-      <p v-if="!search.turns.length" class="text-sm text-slate-500">
-        Refine the search in your own words, or ask a question about a trip.
-      </p>
+  <section class="assistant" aria-label="Trip assistant">
+    <header class="assistant-head">
+      <h2 class="typo-title">Describe your ideal trip</h2>
+      <UiIcon name="creation-outline" class="text-highlights" />
+      <div v-if="$slots.actions" class="-my-1 -mr-2 ml-auto flex gap-0.5"><slot name="actions" /></div>
+    </header>
+    <div ref="scroller" class="assistant-scroll">
+      <AssistantEmpty v-if="!search.turns.length" />
       <AssistantTurn v-for="(turn, index) in search.turns" :key="index" :turn="turn" />
+      <Transition name="bubble">
+        <AssistantThinking v-if="search.chat === 'asking'" />
+      </Transition>
+      <UiNotice
+        v-if="search.chat === 'failed'"
+        tone="error"
+        icon="alert-circle-outline"
+        title="I could not answer that."
+        role="alert"
+      >
+        Your search is unchanged.
+        <template #action>
+          <UiButton variant="outline" size="sm" @click="search.askAgain()">
+            <UiIcon name="refresh" size="sm" />Send it again
+          </UiButton>
+        </template>
+      </UiNotice>
     </div>
-    <form class="flex gap-2" @submit.prevent="send">
-      <UiInput
-        v-model="message"
-        type="text"
-        aria-label="Message the assistant"
-        placeholder="Only trips with a cooking class"
-        class="min-w-0 flex-1"
-      />
-      <UiButton type="submit" :disabled="search.status === 'loading'">Send</UiButton>
-    </form>
-  </UiCard>
+    <slot name="above-composer" />
+    <AssistantComposer ref="composer" class="assistant-foot" />
+  </section>
 </template>
+
+<style scoped>
+@reference "~/assets/css/main.css";
+
+.assistant {
+  @apply flex flex-col overflow-hidden rounded-xl border border-gray-300 bg-gray-100;
+}
+.assistant-head {
+  @apply flex items-center gap-2 border-b border-gray-200 bg-white px-4 py-3;
+}
+.assistant-scroll {
+  @apply flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4;
+}
+.assistant-foot {
+  @apply flex items-center gap-2.5 px-4 pt-2 pb-4;
+}
+</style>

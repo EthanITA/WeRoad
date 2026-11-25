@@ -5,8 +5,10 @@ defineProps<{ patch: SearchPatch }>()
 </script>
 
 <template>
-  <UiCard class="flex flex-col gap-1.5">
-    <h4 class="text-xs font-medium text-slate-500">Search updated</h4>
+  <UiCard tone="ai" pad="sm" class="flex flex-col gap-2">
+    <p class="flex items-center gap-1.5 typo-eyebrow">
+      <UiIcon name="creation-outline" size="sm" class="text-highlights" />Search updated
+    </p>
     <SearchFilterChips :filter="patch.set" :cleared="patch.clear" />
   </UiCard>
 </template>
