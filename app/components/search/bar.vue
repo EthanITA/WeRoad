@@ -20,29 +20,15 @@ const submit = (): Promise<void> => search.submitBar({ text: text.value, from: f
 
 <template>
   <form class="flex flex-wrap items-end gap-3" @submit.prevent="submit">
-    <label class="flex min-w-48 flex-1 flex-col gap-1 text-xs text-slate-500">
-      Where or what
-      <input
-        v-model="text"
-        type="search"
-        placeholder="Christmas markets, Bali, a cooking class"
-        class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-      />
-    </label>
-    <label class="flex flex-col gap-1 text-xs text-slate-500">
-      From
-      <input v-model="from" type="date" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900" />
-    </label>
-    <label class="flex flex-col gap-1 text-xs text-slate-500">
-      To
-      <input v-model="to" type="date" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900" />
-    </label>
-    <button
-      type="submit"
-      :disabled="search.status === 'loading'"
-      class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-    >
-      Search
-    </button>
+    <UiField
+      v-model="text"
+      label="Where or what"
+      type="search"
+      placeholder="Christmas markets, Bali, a cooking class"
+      class="min-w-48 flex-1"
+    />
+    <UiField v-model="from" label="From" type="date" />
+    <UiField v-model="to" label="To" type="date" />
+    <UiButton type="submit" :disabled="search.status === 'loading'">Search</UiButton>
   </form>
 </template>

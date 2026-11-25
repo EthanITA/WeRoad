@@ -12,7 +12,7 @@ const send = async (): Promise<void> => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+  <UiCard variant="panel" class="flex flex-col gap-3">
     <h2 class="text-sm font-semibold text-slate-900">Trip assistant</h2>
     <div class="flex flex-col gap-3">
       <p v-if="!search.turns.length" class="text-sm text-slate-500">
@@ -21,20 +21,14 @@ const send = async (): Promise<void> => {
       <AssistantTurn v-for="(turn, index) in search.turns" :key="index" :turn="turn" />
     </div>
     <form class="flex gap-2" @submit.prevent="send">
-      <input
+      <UiInput
         v-model="message"
         type="text"
         aria-label="Message the assistant"
         placeholder="Only trips with a cooking class"
-        class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+        class="min-w-0 flex-1"
       />
-      <button
-        type="submit"
-        :disabled="search.status === 'loading'"
-        class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
-        Send
-      </button>
+      <UiButton type="submit" :disabled="search.status === 'loading'">Send</UiButton>
     </form>
-  </section>
+  </UiCard>
 </template>
