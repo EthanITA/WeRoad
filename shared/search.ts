@@ -59,6 +59,7 @@ export interface Tour {
   startingDate: string;
   endingDate: string;
   priceEur: number;
+  basePriceEur?: number;
   seatsLeft: number;
   salesStatus: SalesStatus;
   isConfirmed: boolean;
@@ -72,6 +73,7 @@ export interface Trip {
   destinationLabel: string;
   continent: Continent;
   numberOfDays: number;
+  rating?: { value: number; count: number };
   tours: Tour[];
 }
 
