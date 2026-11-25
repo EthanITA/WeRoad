@@ -6,17 +6,24 @@ An assistant beside WeRoad's search page. It starts from the user's current sear
 
 ```sh
 pnpm install
+pnpm db:migrate  # creates .data/weroad.db and loads samples/*.json on the first run
 pnpm dev         # the app on localhost:3000
 pnpm build
 pnpm typecheck
+pnpm test
+pnpm db:generate # writes a migration after a change to server/db/schema.ts
 ```
+
+## Database
+
+SQLite through Drizzle on Node's built-in `node:sqlite`, in `.data/weroad.db`, which is never committed. Migrations live in `server/db/migrations/`: the first creates the schema and the second loads `samples/*.json`. A `before.ts` beside a migration runs once per database, right before that migration's SQL, so a later migration never loads the samples again. To reload them, delete the file and run `pnpm db:migrate`.
 
 ## Rules
 
 - The model never picks or names a trip. It turns each message into a change to one structured filter through one tool, and code searches, hides and ranks the trips, so an unbookable departure or a trip that isn't in the data can't reach the user through the model.
 - A departure is bookable when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. The rule lives in one query that every search and every relax step builds on.
 - Today is pinned to 2026-10-16, the export date, through a `TODAY` setting, because the README's own "19–24 October" example only works on that clock.
-- `samples/*.json` stays as WeRoad sent it. Anything the data needs, such as a missing continent, is fixed in the ingest.
+- `samples/*.json` stays as WeRoad sent it. Anything the data needs, such as a missing continent, is fixed in the migration that loads it.
 - All 50 FAQs go in the model's context, with no retrieval.
 - Moods are neither a filter nor a ranking yet, because that choice is still open.
 - Out of scope: auth, booking, integrations, personalisation, other languages and a polished UI.
@@ -37,4 +44,4 @@ pnpm typecheck
 
 ## Done
 
-A chunk is done when `pnpm typecheck` and `pnpm build` pass, the change works through its real command, and the `reviewer` agent in `.claude/agents/` finds nothing that breaks these rules.
+A chunk is done when `pnpm typecheck`, `pnpm test` and `pnpm build` pass, the change works through its real command, and the `reviewer` agent in `.claude/agents/` finds nothing that breaks these rules.
