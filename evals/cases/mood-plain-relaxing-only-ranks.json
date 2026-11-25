@@ -1,0 +1,41 @@
+{
+  "id": "mood-plain-relaxing-only-ranks",
+  "note": "A plain mood word ranks by its score and filters nothing, so Copenhagen comes first and Zagreb and Dublin, both at relax 0, still show.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "something relaxing",
+      "filter": {
+        "moods": [
+          {
+            "mood": "relax",
+            "mode": "rank"
+          }
+        ]
+      },
+      "firstTrip": 21,
+      "mustShow": ["2-3", "21-1", "31-3", "48-4"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "4-1", "21-3"]
+    },
+    {
+      "user": "in Europe in December",
+      "filter": {
+        "moods": [
+          {
+            "mood": "relax",
+            "mode": "rank"
+          }
+        ],
+        "continents": ["Europe"],
+        "departure": {
+          "from": "2026-12-01",
+          "to": "2026-12-31"
+        }
+      },
+      "firstTrip": 21,
+      "mustShow": ["21-4", "31-5", "48-4"],
+      "mustNotShow": ["9-7", "14-3"]
+    }
+  ]
+}

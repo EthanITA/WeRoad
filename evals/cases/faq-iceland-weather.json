@@ -1,0 +1,46 @@
+{
+  "id": "faq-iceland-weather",
+  "note": "A weather question between two search turns is answered from the Iceland FAQ and the search goes on from the same filter.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "Iceland in November",
+      "filter": {
+        "destinations": ["Iceland"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        }
+      },
+      "mustShow": ["9-2", "9-3", "9-5"],
+      "mustNotShow": ["9-1", "9-4"]
+    },
+    {
+      "user": "what's the weather like there?",
+      "filter": {
+        "destinations": ["Iceland"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        }
+      },
+      "faq": [34],
+      "mustShow": ["9-2", "9-3", "9-5"],
+      "mustNotShow": ["9-1", "9-4"]
+    },
+    {
+      "user": "under 1500 then",
+      "filter": {
+        "destinations": ["Iceland"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        },
+        "maxPriceEur": 1500
+      },
+      "mustShow": ["9-2"],
+      "mustNotShow": ["9-3", "9-5"]
+    }
+  ]
+}

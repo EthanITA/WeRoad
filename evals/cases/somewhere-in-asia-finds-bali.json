@@ -1,0 +1,25 @@
+{
+  "id": "somewhere-in-asia-finds-bali",
+  "note": "Ticket example 4: Indonesia, Thailand, Vietnam and the Philippines have no continent in the export, so Asia finds them only because the migration fills it.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "somewhere in Asia",
+      "filter": {
+        "continents": ["Asia"]
+      },
+      "mustShow": ["7-1", "15-5", "19-3", "29-3"],
+      "mustNotShow": ["2-1", "2-2", "2-5", "4-1", "15-2"]
+    },
+    {
+      "user": "with a beach",
+      "filter": {
+        "continents": ["Asia"],
+        "travelTypes": ["Beach Life"]
+      },
+      "mustShow": ["16-5", "29-3"],
+      "mustNotShow": ["10-1", "15-5", "16-1", "50-3"]
+    }
+  ]
+}

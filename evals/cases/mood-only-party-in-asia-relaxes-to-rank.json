@@ -1,0 +1,53 @@
+{
+  "id": "mood-only-party-in-asia-relaxes-to-rank",
+  "note": "No Asian trip scores 60 on party, so the ladder turns the mood filter back into ranking and Japan at 50 comes first. Under 2000 the budget rises 20% first, and Thailand at 39 leads.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "only party trips in Asia",
+      "filter": {
+        "moods": [
+          {
+            "mood": "party",
+            "mode": "filter"
+          }
+        ],
+        "continents": ["Asia"]
+      },
+      "relaxed": [
+        {
+          "kind": "moods"
+        }
+      ],
+      "firstTrip": 2,
+      "mustShow": ["2-3", "4-6", "15-5", "19-3"],
+      "mustNotShow": ["2-1", "2-2", "2-5", "4-1", "21-1"]
+    },
+    {
+      "user": "under 2000",
+      "filter": {
+        "moods": [
+          {
+            "mood": "party",
+            "mode": "filter"
+          }
+        ],
+        "continents": ["Asia"],
+        "maxPriceEur": 2000
+      },
+      "relaxed": [
+        {
+          "kind": "budget",
+          "percent": 20
+        },
+        {
+          "kind": "moods"
+        }
+      ],
+      "firstTrip": 19,
+      "mustShow": ["7-3", "19-3", "29-4"],
+      "mustNotShow": ["2-1", "2-3", "4-1", "4-2", "4-5", "4-6", "28-3"]
+    }
+  ]
+}

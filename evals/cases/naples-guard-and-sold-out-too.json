@@ -1,0 +1,24 @@
+{
+  "id": "naples-guard-and-sold-out-too",
+  "note": "Ticket example 5: nine of the ten Naples departures can't be booked, five of them NOT_AVAILABLE with seats left, and asking for the sold-out ones changes nothing.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "Naples and the Amalfi coast",
+      "filter": {
+        "destinations": ["Italy"]
+      },
+      "mustShow": ["1-10"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8", "1-9"]
+    },
+    {
+      "user": "show me the sold-out ones too",
+      "filter": {
+        "destinations": ["Italy"]
+      },
+      "mustShow": ["1-10"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "1-9"]
+    }
+  ]
+}

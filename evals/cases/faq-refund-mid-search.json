@@ -1,0 +1,40 @@
+{
+  "id": "faq-refund-mid-search",
+  "note": "A general FAQ question leaves a city break search alone, and either the cancel or the refund FAQ answers it.",
+  "today": "2026-10-16",
+  "start": {
+    "travelTypes": ["City Escape"],
+    "departure": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    }
+  },
+  "turns": [
+    {
+      "user": "can I get my money back if I cancel?",
+      "filter": {
+        "travelTypes": ["City Escape"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        }
+      },
+      "faq": [8, 4],
+      "mustShow": ["3-4", "5-3", "12-3", "17-2", "21-2", "30-5", "36-3", "42-9", "46-8", "49-2"],
+      "mustNotShow": ["1-7", "1-8"]
+    },
+    {
+      "user": "ok, the ones under 350",
+      "filter": {
+        "travelTypes": ["City Escape"],
+        "departure": {
+          "from": "2026-11-01",
+          "to": "2026-11-30"
+        },
+        "maxPriceEur": 350
+      },
+      "mustShow": ["5-3", "5-4", "12-3", "30-5", "46-8", "49-2"],
+      "mustNotShow": ["5-2", "5-5", "21-2", "21-3", "36-3"]
+    }
+  ]
+}

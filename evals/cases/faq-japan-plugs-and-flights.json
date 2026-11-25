@@ -1,0 +1,48 @@
+{
+  "id": "faq-japan-plugs-and-flights",
+  "note": "Two FAQ questions in a Japan search, one keyed on Japan and one general, leave the February filter alone.",
+  "today": "2026-10-16",
+  "start": {
+    "destinations": ["Japan"]
+  },
+  "turns": [
+    {
+      "user": "in February",
+      "filter": {
+        "destinations": ["Japan"],
+        "departure": {
+          "from": "2027-02-01",
+          "to": "2027-02-28"
+        }
+      },
+      "mustShow": ["2-8", "2-9"],
+      "mustNotShow": ["2-7", "2-10"]
+    },
+    {
+      "user": "what plugs do they use there?",
+      "filter": {
+        "destinations": ["Japan"],
+        "departure": {
+          "from": "2027-02-01",
+          "to": "2027-02-28"
+        }
+      },
+      "faq": [39],
+      "mustShow": ["2-8", "2-9"],
+      "mustNotShow": ["2-7", "2-10"]
+    },
+    {
+      "user": "are flights included?",
+      "filter": {
+        "destinations": ["Japan"],
+        "departure": {
+          "from": "2027-02-01",
+          "to": "2027-02-28"
+        }
+      },
+      "faq": [1],
+      "mustShow": ["2-8", "2-9"],
+      "mustNotShow": ["2-7", "2-10"]
+    }
+  ]
+}

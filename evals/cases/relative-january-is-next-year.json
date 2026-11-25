@@ -1,0 +1,35 @@
+{
+  "id": "relative-january-is-next-year",
+  "note": "On 16 Oct, January means January 2027, and two weeks or more keeps the 14 and 15 day trips.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "a 360° trip in January",
+      "filter": {
+        "travelTypes": ["360°"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        }
+      },
+      "mustShow": ["2-6", "6-7", "15-6", "22-7", "24-3", "39-7", "45-10"],
+      "mustNotShow": ["7-8", "9-9", "15-7"]
+    },
+    {
+      "user": "two weeks or more",
+      "filter": {
+        "travelTypes": ["360°"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        },
+        "days": {
+          "min": 14
+        }
+      },
+      "mustShow": ["24-3", "39-7", "39-8"],
+      "mustNotShow": ["7-9", "13-8"]
+    }
+  ]
+}

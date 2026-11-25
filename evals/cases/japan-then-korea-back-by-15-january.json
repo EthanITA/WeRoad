@@ -1,0 +1,45 @@
+{
+  "id": "japan-then-korea-back-by-15-january",
+  "note": "Changing the destination replaces it and keeps the dates, and a return date drops trips that end later.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "Japan in January",
+      "filter": {
+        "destinations": ["Japan"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        }
+      },
+      "mustShow": ["2-6", "2-7"],
+      "mustNotShow": ["2-5", "2-8"]
+    },
+    {
+      "user": "actually make it Korea",
+      "filter": {
+        "destinations": ["Korea"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        }
+      },
+      "mustShow": ["28-3"],
+      "mustNotShow": ["2-6", "28-2"]
+    },
+    {
+      "user": "I need to be back by 15 January",
+      "filter": {
+        "destinations": ["Korea"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        },
+        "returnBy": "2027-01-15"
+      },
+      "mustShow": ["28-3"],
+      "mustNotShow": ["28-2"]
+    }
+  ]
+}

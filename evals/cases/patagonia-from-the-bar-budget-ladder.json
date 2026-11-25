@@ -1,0 +1,45 @@
+{
+  "id": "patagonia-from-the-bar-budget-ladder",
+  "note": "Patagonia is the Argentina trip's label, so the bar text becomes a destination. Under 4000 in January is empty, and the ladder widens the dates and then the budget by 20%.",
+  "today": "2026-10-16",
+  "start": {
+    "text": "patagonia"
+  },
+  "turns": [
+    {
+      "user": "in January",
+      "filter": {
+        "destinations": ["Argentina"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        }
+      },
+      "mustShow": ["23-9"],
+      "mustNotShow": ["23-8", "23-10"]
+    },
+    {
+      "user": "anything under 4000?",
+      "filter": {
+        "destinations": ["Argentina"],
+        "departure": {
+          "from": "2027-01-01",
+          "to": "2027-01-31"
+        },
+        "maxPriceEur": 4000
+      },
+      "relaxed": [
+        {
+          "kind": "dates",
+          "days": 7
+        },
+        {
+          "kind": "budget",
+          "percent": 20
+        }
+      ],
+      "mustShow": ["23-8", "23-9", "23-10"],
+      "mustNotShow": ["23-5", "23-6"]
+    }
+  ]
+}

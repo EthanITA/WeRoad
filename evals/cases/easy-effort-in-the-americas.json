@@ -1,0 +1,25 @@
+{
+  "id": "easy-effort-in-the-americas",
+  "note": "Nothing too physical caps the effort at LOW, and the Americas then keep Puerto Rico and the Dominican Republic, both continent-filled.",
+  "today": "2026-10-16",
+  "start": {},
+  "turns": [
+    {
+      "user": "I have a bad knee, nothing too physical",
+      "filter": {
+        "maxPhysical": "LOW"
+      },
+      "mustShow": ["9-1", "21-1", "33-2", "50-3"],
+      "mustNotShow": ["1-1", "1-2", "1-3", "13-5", "18-3", "20-4", "27-1"]
+    },
+    {
+      "user": "in the Americas",
+      "filter": {
+        "maxPhysical": "LOW",
+        "continents": ["America"]
+      },
+      "mustShow": ["33-2", "33-5", "50-3", "50-4"],
+      "mustNotShow": ["18-3", "20-4", "33-1", "50-1"]
+    }
+  ]
+}
