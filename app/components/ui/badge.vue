@@ -12,8 +12,6 @@ const { tone = "secondary" } = defineProps<{
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .badge {
   @apply inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs/4 font-bold whitespace-nowrap;
 }

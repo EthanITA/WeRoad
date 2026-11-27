@@ -34,8 +34,6 @@ defineProps<{ name: IconName; size?: "xs" | "sm" | "lg" }>()
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .icon {
   @apply size-5 flex-none fill-current;
 }

@@ -73,8 +73,6 @@ watch(flashing, (on) => {
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .trip-card {
   @apply flex flex-col overflow-hidden rounded-xl border border-gray-300 bg-white transition-shadow duration-(--duration-hover);
 }

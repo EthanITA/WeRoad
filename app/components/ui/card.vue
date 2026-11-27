@@ -15,8 +15,6 @@ const {
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .card {
   @apply rounded-xl border border-gray-300 bg-white;
 }

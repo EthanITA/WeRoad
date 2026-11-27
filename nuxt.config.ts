@@ -23,6 +23,19 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { weroadUrl: "https://www.weroad.com/" } },
   modules: ["@comark/nuxt", "@pinia/nuxt"],
   css: ["~/assets/css/main.css"],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [
+      // Tailwind compiles each Vue style block on its own, so @apply needs the theme referenced in every block.
+      {
+        name: "tailwind-reference",
+        enforce: "pre",
+        transform: {
+          filter: { id: { include: /\.vue\?vue&type=style.*&lang\.css$/, exclude: /\/node_modules\// } },
+          handler: (code) => `@reference "~/assets/css/main.css";\n${code}`,
+        },
+      },
+      tailwindcss(),
+    ],
+  },
   typescript: { nodeTsConfig: { include: ["../scripts/**/*", "../drizzle.config.ts", "../evals/**/*"] } },
 })

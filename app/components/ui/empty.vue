@@ -14,8 +14,6 @@ const { icon = "compass-outline" } = defineProps<{ icon?: IconName; title: strin
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .empty {
   @apply grid justify-items-center gap-2 px-6 py-10 text-center;
 }

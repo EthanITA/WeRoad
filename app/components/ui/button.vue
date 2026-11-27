@@ -49,8 +49,6 @@ const {
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .button {
   @apply relative inline-flex h-11 flex-none cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-base/none font-medium whitespace-nowrap active:scale-97 disabled:pointer-events-none motion-reduce:active:scale-100;
   transition:

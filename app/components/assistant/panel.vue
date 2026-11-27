@@ -58,8 +58,6 @@ const resize = (): void => {
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .panel {
   @apply fixed right-5 bottom-5 z-50 flex h-[min(40rem,calc(100%-2.5rem))] w-[min(25.5rem,calc(100%-2.5rem))] origin-bottom-right overflow-hidden rounded-2xl border border-gray-300 bg-white shadow-panel transition-[width,height] duration-(--duration-move) ease-enter motion-reduce:transition-none;
 }

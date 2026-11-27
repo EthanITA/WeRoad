@@ -27,8 +27,6 @@ const initials = computed(() =>
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .tour-card {
   @apply grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-left transition-colors duration-(--duration-hover) hover:border-gray-400 active:scale-98 motion-reduce:active:scale-100;
 }

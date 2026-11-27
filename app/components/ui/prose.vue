@@ -3,8 +3,6 @@
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .prose-reply,
 .prose-reply :deep(.comark-content) {
   @apply flex flex-col gap-2;

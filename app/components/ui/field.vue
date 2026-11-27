@@ -12,8 +12,6 @@ const model = defineModel<string>({ required: true })
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .field {
   @apply flex h-14 min-w-0 flex-1 cursor-text flex-col justify-center gap-0.5 rounded-md px-4 transition-colors duration-(--duration-hover) focus-within:bg-gray-50 hover:bg-gray-50;
 }

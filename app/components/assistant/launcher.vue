@@ -62,8 +62,6 @@ const tryExample = (): void => {
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .launcher-dock {
   @apply fixed right-5 bottom-5 z-50 flex origin-bottom-right flex-col items-end gap-2.5;
 }
