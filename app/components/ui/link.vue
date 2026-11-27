@@ -13,8 +13,6 @@ const { target = "_blank", tone = "accent" } = defineProps<{
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .link {
   @apply cursor-pointer hover:underline;
 }

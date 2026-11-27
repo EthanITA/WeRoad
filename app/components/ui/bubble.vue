@@ -13,8 +13,6 @@ const { role = "assistant", loading = false } = defineProps<{ role?: "user" | "a
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .bubble {
   @apply max-w-[85%] rounded-xl px-3 py-2.5 text-sm wrap-anywhere;
 }

@@ -29,8 +29,6 @@ onMounted(() => search.search({}))
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .scrim {
   @apply fixed inset-0 z-40 bg-scrim;
 }

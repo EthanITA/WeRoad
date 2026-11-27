@@ -25,8 +25,6 @@ const emit = defineEmits<{ remove: [] }>()
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .chip {
   @apply inline-flex min-h-9 items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-sm font-medium whitespace-nowrap text-gray-800;
   transition:

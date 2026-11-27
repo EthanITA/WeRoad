@@ -79,8 +79,6 @@ defineExpose({ focus: (): void => composer.value?.focus() })
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .assistant {
   @apply flex flex-col overflow-hidden rounded-xl border border-gray-300 bg-gray-100;
 }

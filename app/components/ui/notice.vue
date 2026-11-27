@@ -18,8 +18,6 @@ const { tone = "sand", icon = "information-outline" } = defineProps<{
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .notice {
   @apply grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 rounded-lg border px-4 py-3 text-sm;
 }

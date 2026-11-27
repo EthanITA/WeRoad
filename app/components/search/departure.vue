@@ -25,8 +25,6 @@ const badge = computed(() => Format.status(tour.salesStatus))
 </template>
 
 <style scoped>
-@reference "~/assets/css/main.css";
-
 .departure {
   @apply grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 border-t border-gray-200 py-2.5;
 }
