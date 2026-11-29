@@ -269,7 +269,7 @@ sequenceDiagram
 
   U->>P: types "beach", picks 1 to 14 December, submits
   P->>S: submitBar({ text, from, to })
-  S->>S: Bar.next keeps the other fields and replaces the text, or removes it when the bar is empty
+  S->>S: Bar.next keeps the other fields and changes the text only when the user changed it, removing it when the bar is empty
   S->>S: dates the user changed set departure and returnBy = to, and dates left as shown keep both as they were
   S->>S: status = loading
   S->>R: POST { filter }

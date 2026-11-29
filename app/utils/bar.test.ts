@@ -21,6 +21,24 @@ it("replaces the text and keeps the dates when only the text changed", () => {
   expect(Bar.next(backBy15January, typed)).toStrictEqual({ ...backBy15January, text: "temples" })
 })
 
+it("trims what the user typed", () => {
+  const typed = { ...Bar.of(backBy15January), text: " temples " }
+
+  expect(Bar.next(backBy15January, typed)).toStrictEqual({ ...backBy15January, text: "temples" })
+})
+
+it("keeps the filter's own text when the user left it as shown and moved the dates", () => {
+  const filter: SearchFilter = { ...backBy15January, text: " cooking class " }
+  const moved = { ...Bar.of(filter), from: "2027-02-01", to: "2027-02-10" }
+
+  expect(Bar.next(filter, moved)).toStrictEqual({
+    destinations: ["Korea"],
+    text: " cooking class ",
+    departure: { from: "2027-02-01", to: "2027-02-10" },
+    returnBy: "2027-02-10",
+  })
+})
+
 it("keeps a return date with no departure when the bar has no dates", () => {
   const filter: SearchFilter = { returnBy: "2026-12-20" }
 

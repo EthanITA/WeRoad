@@ -15,11 +15,15 @@ const of = ({ text = "", departure }: SearchFilter): BarInput => ({
 const dated = ({ from, to }: BarInput): Pick<SearchFilter, "departure" | "returnBy"> =>
   from && to ? { departure: { from, to }, returnBy: to } : {}
 
-const next = (filter: SearchFilter, bar: BarInput): SearchFilter => {
+const retyped = (filter: SearchFilter, typed: string): SearchFilter => {
   const { text, ...rest } = filter
-  const typed = bar.text.trim()
-  const texted = typed ? { ...rest, text: typed } : rest
+  const trimmed = typed.trim()
+  return trimmed ? { ...rest, text: trimmed } : rest
+}
+
+const next = (filter: SearchFilter, bar: BarInput): SearchFilter => {
   const shown = of(filter)
+  const texted = bar.text === shown.text ? filter : retyped(filter, bar.text)
   if (bar.from === shown.from && bar.to === shown.to) return texted
   const { departure, returnBy, ...undated } = texted
   return { ...undated, ...dated(bar) }
