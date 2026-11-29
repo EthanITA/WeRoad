@@ -16,7 +16,7 @@ pnpm eval              # runs evals/cases through the assistant, needs the key
 
 The first `pnpm dev` creates `.data/weroad.db` from `samples/*.json`. The search works without a key, and the assistant and `pnpm eval` need it. Today is pinned to 16 October 2026, the date of the export, so the case's own "19–24 October" example has trips to show, and `TODAY=2026-11-25 pnpm dev` moves it. In dev, `/search?fixture` shows one canned assistant turn without calling the model.
 
-`docs/choices.md` explains what I built, what I left out and why. `CLAUDE.md` holds the repo's rules and `.claude/agents/` the subagents the build used.
+`docs/choices.md` explains what I built, what I left out and why, and `docs/system-design.md` shows the tables and why they look that way, the SQL each filter becomes and the path of a request in sequence diagrams. `CLAUDE.md` holds the repo's rules and `.claude/agents/` the subagents the build used.
 
 ## Use case
 
