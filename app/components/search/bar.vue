@@ -1,34 +1,27 @@
 <script lang="ts" setup>
 const search = $search()
 
-const text = ref("")
-const from = ref("")
-const to = ref("")
+const bar = ref(Bar.of(search.filter))
 
 watch(
   () => search.filter,
-  ({ text: current = "", departure }) => {
-    text.value = current
-    from.value = departure?.from ?? ""
-    to.value = departure?.to ?? ""
-  },
-  { immediate: true },
+  (filter) => (bar.value = Bar.of(filter)),
 )
 
-const submit = (): Promise<void> => search.submitBar({ text: text.value, from: from.value, to: to.value })
+const submit = (): Promise<void> => search.submitBar(bar.value)
 </script>
 
 <template>
   <UiInputBar @submit.prevent="submit">
     <UiField
-      v-model="text"
+      v-model="bar.text"
       label="Where or what"
       type="search"
       placeholder="Christmas markets, Bali, a cooking class"
       class="flex-2"
     />
-    <UiField v-model="from" label="From" type="date" />
-    <UiField v-model="to" label="To" type="date" />
+    <UiField v-model="bar.from" label="From" type="date" />
+    <UiField v-model="bar.to" label="To" type="date" />
     <UiButton type="submit" size="lg" square :loading="search.status === 'loading'" aria-label="Search">
       <UiIcon name="magnify" size="lg" />
     </UiButton>
