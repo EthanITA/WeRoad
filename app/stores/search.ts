@@ -1,5 +1,6 @@
 import { type AssistantPart, AssistantStream, type AssistantTurn, type ChatMessage } from "#shared/assistant"
 import type { RelaxStep, SearchFilter, SearchResult, Tour, Trip } from "#shared/search"
+import type { BarInput } from "~/utils/bar"
 import type { Chip } from "~/utils/chips"
 
 export interface AnswerTurn {
@@ -10,12 +11,6 @@ export interface AnswerTurn {
 }
 
 export type ChatTurn = { role: "user"; text: string } | AnswerTurn
-
-export interface BarInput {
-  text: string
-  from: string
-  to: string
-}
 
 export interface BookableTour {
   trip: Trip
@@ -86,11 +81,7 @@ export const $search = defineStore("search", () => {
 
   const retry = (): Promise<void> => search(tried)
 
-  const submitBar = ({ text, from, to }: BarInput): Promise<void> => {
-    const { departure, returnBy, ...rest } = filter.value
-    const dated = from && to ? { departure: { from, to }, returnBy: to } : {}
-    return search({ ...rest, ...dated, ...(text ? { text } : {}) })
-  }
+  const submitBar = (input: BarInput): Promise<void> => search(Bar.next(filter.value, input))
 
   const removeChip = (chip: Chip): Promise<void> => search(Chips.remove(filter.value, chip))
 
