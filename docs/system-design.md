@@ -111,7 +111,7 @@ The schema is [server/db/schema.ts](../server/db/schema.ts), and the SQL it crea
 
 ### The tables follow the export
 
-`trips.json` is one array of trips, and each trip nests its departures, its itinerary and its styles. Each nested array became a table with a foreign key to its trip, and the names stayed the export's, `travels` and `tours`, so anyone can go from a field in the JSON to its column without a glossary. The code calls a travel a trip and the page calls a tour a departure, and those are the only renames.
+`trips.json` is one array of trips, and each trip nests its departures, its itinerary and its styles. Each nested array became a table with a foreign key to its trip, and the names stay close to the export's: `travels` and `tours` as they are, `itinerary` and `travelTypes` as `itinerary_days` and `travel_types`, and a flattened field with its parent in its name, such as `moodParty` or `arrivalAirportCode`. So anyone can go from a field in the JSON to its column without a glossary. The code calls a travel a trip and the page calls a tour a departure.
 
 The split follows what a search filters. One search mixes conditions on the trip, such as where it goes, how long and how hard it is and its moods and styles, with conditions on one departure, such as its dates, price, status, seats and age band. With departures as rows, both kinds are a WHERE clause on one join and SQLite returns only the departures that pass. Kept as a JSON array inside each trip, the bookable rule and the price and date filters would have to run through `json_each` or in TypeScript after the query.
 
@@ -121,7 +121,7 @@ The split follows what a search filters. One search mixes conditions on the trip
 
 ### The bookable rule is a subquery that takes today
 
-A departure can be booked when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. That rule is [`bookableTours(today)`](../server/utils/bookable-tours.ts), a Drizzle subquery, and every search selects from it, so no query reads `tours` around it. It isn't a view, because a SQLite view can't take a parameter and today has to be one, pinned to 16 October for the demo and moved with `TODAY`. It isn't a stored `isBookable` column either, because that goes stale the day after it is written and the server opens the file read-only. SQLite flattens the subquery into the outer query, so it costs nothing, as the plan below shows.
+A departure can be booked when its status is PLANNED, ALMOST_CONFIRMED, CONFIRMED or ALMOST_FULL, it has seats left and it starts on or after today. That rule is [`bookableTours(today)`](../server/utils/bookable-tours.ts), a Drizzle subquery, and every search selects from it, so no search reads `tours` around it. It isn't a view, because a SQLite view can't take a parameter and today has to be one, pinned to 16 October for the demo and moved with `TODAY`. It isn't a stored `isBookable` column either, because that goes stale the day after it is written and the server opens the file read-only. SQLite flattens the subquery into the outer query, so it costs nothing, as the plan below shows.
 
 ### Moods, rating and airport are columns
 
@@ -135,7 +135,7 @@ The itinerary highlights stay a JSON array in a text column, because nothing rea
 
 ### Child keys start with travelId
 
-`itinerary_days` is keyed on `travelId` and `day`, and `travel_types` on `travelId` and `type`. Both tables are only ever reached from a trip, through an EXISTS subquery on `travels.id`, and SQLite answers those subqueries from the two primary keys, so neither table needs an index of its own.
+`itinerary_days` is keyed on `travelId` and `day`, and `travel_types` on `travelId` and `type`. The search reaches both tables only from a trip, through an EXISTS subquery on `travels.id`, and SQLite answers those subqueries from the two primary keys, so neither table needs an index of its own. The one other read, the distinct styles for the vocabulary, scans 91 rows.
 
 ### Continent is never empty
 
@@ -143,11 +143,11 @@ The itinerary highlights stay a JSON array in a text column, because nothing rea
 
 ### Plain types
 
-SQLite has no date type, so dates are ISO text, `YYYY-MM-DD`, which sorts in date order, so comparisons and ORDER BY work on the text as they would on dates. zod checks the format when the loader reads the JSON and when a filter arrives. Prices are whole euros in the export, so they're integers, with no cents and no floats. Booleans are 0 and 1, which Drizzle reads back as booleans. The status, effort, age band and continent columns are text typed from `shared/catalog.ts`. SQLite has no enum type and Drizzle adds no CHECK for them, so the loader's zod schema is what keeps a wrong value out, which holds because the loader is the only thing that writes.
+SQLite has no date type, so dates are ISO text, `YYYY-MM-DD`, which sorts in date order, so comparisons and ORDER BY work on the text as they would on dates. zod checks the format when the loader reads the JSON and when a filter arrives. Prices are whole euros in the export, so they're integers, with no cents and no floats. Booleans are 0 and 1, which Drizzle reads back as booleans. The `salesStatus`, `physicalRating`, `ageBand` and `continent` columns are text typed from `shared/catalog.ts`. SQLite has no enum type and Drizzle adds no CHECK for them, so the loader's zod schema is what keeps a wrong value out, which holds because the loader is the only thing that writes.
 
 ### Every field is kept, even unused
 
-The loader keeps every field of the export, so the database is the export in tables, and deleting the file and migrating again gives the same rows. That includes 12 columns no query reads today: `slug`, `startingPlace`, `endingPlace`, `arrivalAirportCode`, `arrivalAirportCity`, `travelStyle`, `nights`, `maxPax`, `paxBooked`, `privateRoomBookable`, `isWomenOnly` and the FAQ `scope`. A filter on one of them, such as a private room, is one more field in the filter and one more WHERE condition, with no migration and no reload. `paxBooked` stays out of every rule, because `maxPax` minus `paxBooked` disagrees with `seatsLeft` on 315 of the 500 departures, and the export defines `seatsLeft` as the seats still available.
+The loader keeps every field of the export, so the database is the export in tables, and deleting the file and migrating again gives the same rows. That includes 12 columns no code uses today, because the bookable subquery and the FAQ read select them with every other column and nothing reads them after: `slug`, `startingPlace`, `endingPlace`, `arrivalAirportCode`, `arrivalAirportCity`, `travelStyle`, `nights`, `maxPax`, `paxBooked`, `privateRoomBookable`, `isWomenOnly` and the FAQ `scope`. A filter on one of them, such as a private room, is one more field in the filter and one more WHERE condition, with no migration and no reload. `paxBooked` stays out of every rule, because `maxPax` minus `paxBooked` disagrees with `seatsLeft` on 315 of the 500 departures, and the export defines `seatsLeft` as the seats still available.
 
 ### A read-only file, built by migrations
 
@@ -179,7 +179,7 @@ The page and the model both speak one `SearchFilter`, defined in [shared/search.
 
 Every query also carries the bookable conditions. It sorts first by the sum of the moods the filter names, when it names any, then by `startingDate` and then by tour id, so the order never changes between two runs of the same filter.
 
-Destinations and continents are ORed, so "Japan or anywhere in Europe" is one filter. A trip condition removes the trip with all its departures, and a departure condition removes only that departure, so a trip shows with the departures that passed. The query returns one row per departure and `findTrips` groups the rows by trip in the order they came, so each trip is placed by its best row, which is the highest mood sum when moods rank and the earliest departure after that. LIKE in SQLite ignores case for ASCII letters, so "cooking class" finds "Cooking Class", and the text reaches SQL only as a bound parameter.
+Destinations and continents are ORed, so "Japan or anywhere in Europe" is one filter. A trip condition removes the trip with all its departures, and a departure condition removes only that departure, so a trip shows with the departures that passed. The query returns one row per departure and `findTrips` groups the rows by trip in the order they came, so each trip is placed by its best row, which is the highest sum of the moods the filter names and the earliest departure after that. LIKE in SQLite ignores case for ASCII letters, so "cooking class" finds "Cooking Class", and the text reaches SQL only as a bound parameter.
 
 When the strict search finds nothing, `findTrips` walks the [ladder](../server/utils/relax.ts) and runs `matchTrips` again after each step that changes the filter, stopping at the first one with trips. The result keeps the user's own filter and lists the steps that ran in `relaxed`, so the chips still show what the user asked and the notice says what was widened.
 
@@ -364,8 +364,8 @@ sequenceDiagram
   opt no update_search ran, as on a FAQ or a question back
     T->>F: findTrips(the filter the turn started with)
   end
-  T-->>R: { turn: filter, results, relaxed, parts, reply, usage }
-  R--)S: event done with the whole turn, then the stream closes
+  T-->>R: { turn: { filter, results, relaxed, parts, reply }, usage }
+  R--)S: event done with the turn, without usage, then the stream closes
   S->>S: lands the turn, chat = idle
   S-->>U: the reply, with a card only for a :tour node whose tour is in results
   opt assistantTurn throws
@@ -375,7 +375,7 @@ sequenceDiagram
   end
 ```
 
-The model never reads a title, a price or a date. The tool result gives it destinations and tour ids only, so the only way its reply can show a trip is a `:tour` node, and the page renders that node only when the tour is in the results `findTrips` returned, which are bookable by construction.
+The model reads the user's own filter, dates and budget included, but never a trip's title or a departure's price or dates. The tool result gives it destinations and tour ids only, so the only way its reply can show a trip is a `:tour` node, and the page renders that node only when the tour is in the results `findTrips` returned, which are bookable by construction.
 
 ## Building the database
 
